@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EXP-004 · Steering from spikes</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#162f32;font:15px system-ui,sans-serif}
+main{max-width:1380px;margin:auto;padding:4vw}small,header{font:600 12px monospace;letter-spacing:1.6px;text-transform:uppercase;color:#126f65}
+h1{font-size:clamp(30px,4vw,54px);letter-spacing:-.04em;margin:14px 0 8px}p{line-height:1.5;margin:6px 0 20px;color:#466060}
+section,nav,footer{display:flex;gap:16px;align-items:center}article{min-width:0;flex:1;border:1px solid #d4ded7;background:white;border-radius:14px;padding:16px}
+h2{font-size:18px;display:flex;align-items:center;justify-content:space-between;margin:0 0 14px}b{color:#11695b;font:600 12px monospace}
+canvas{width:100%;display:block}output{display:block;font:14px/1.7 monospace;margin-top:12px;white-space:pre}
+nav{margin:24px 0;flex-wrap:wrap}select,button{padding:10px 16px;font:inherit;cursor:pointer;border:1px solid #aac1b4;border-radius:8px;background:white;color:inherit}
+button{background:#125f57;color:white;min-width:92px}input{flex:1;min-width:160px;accent-color:#136a5f}
+time{font:16px monospace;font-weight:bold}footer{margin-top:20px;flex-wrap:wrap}footer span{font-size:14px}
+@media(max-width:900px){section{display:grid;grid-template-columns:1fr}article{max-width:560px;width:100%;margin:auto}}
+</style>
+<main><header>EXP-004 &nbsp; / &nbsp; TurtleBot navigation &nbsp; · &nbsp; 2D simulation</header>
+<h1>Steering from spikes</h1><p>Three controllers start from the same pose. Each robot stops at first contact or after 12 seconds.</p>
+<nav><label for="scene">Start</label><select id="scene"><option value="approach">Head-on approach</option><option value="offset_left">Left offset</option><option value="offset_right">Right offset</option><option value="wall">Wall</option><option value="corner">Corner</option><option value="close_start">5 cm gap</option></select><button id="play">Play</button><input aria-label="Time" id="seek" type="range" min="0" max="600" value="0"><time></time></nav>
+<section></section>
+<footer><small>Range rays</small><span style="color:#235cb0">● Left</span><span style="color:#bb5118">● Front</span><span style="color:#107661">● Right</span></footer>
+<h2 style="margin:22px 0 0">Motor spikes per 20 ms frame</h2>
+<canvas id="spikes" width="1500" height="100"></canvas>
+<p>Blue marks left braking spikes, orange marks right braking spikes. The five-frame count changes wheel speeds on the next frame. Grey paths show the full replay. Clearance is measured from the body to the nearest surface.</p></main>
+<script>
+const [cfg,data]=/*DATA*/null;
+const $=s=>document.querySelector(s), scene=$('#scene'), seek=$('#seek'), play=$('#play');
+const panels=['Straight','Rule-based','Spiking'].map(label=>{
+ let a=document.createElement('article');
+ a.innerHTML='<h2>'+label+'<b></b></h2><canvas width="640" height="480"></canvas><output></output>';
+ $('section').append(a);return a;
+});
+let playing=false, start=0;
+function draw(){
+ let k=+seek.value, runs=data[scene.value];
+ $('time').textContent=(k*cfg.dt).toFixed(2)+' / 12 s';
+ runs.forEach((run,i)=>{
+  const a=panels[i],ctx=a.querySelector('canvas').getContext('2d'),n=Math.min(k,run.length-1);
+  const [x,y,h,l,f,r,vl,vr,gap,sl,sr,hit]=run[n];
+  ctx.setTransform(160,0,0,-160,0,480);
+  ctx.fillStyle='#edf3f1';ctx.fillRect(0,0,4,3);
+  function line(points,color,w){ctx.beginPath();points.forEach(p=>ctx.lineTo(p[0],p[1]));ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke()}
+  function disk(x,y,r,c){ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=c;ctx.fill()}
+  for(let j=.5;j<4;j+=.5)line([[j,0],[j,3]],'#dae4df',.006);
+  for(let j=.5;j<3;j+=.5)line([[0,j],[4,j]],'#dae4df',.006);
+  cfg.obstacles.forEach(o=>disk(...o,'#364e57'));
+  line(run,'#bdcbca',.018);line(run.slice(0,n+1),'#0b786c',.035);
+  [l,f,r].forEach((d,j)=>{let angle=h+cfg.angles[j]*Math.PI/180;
+    line([[x,y],[x+d*Math.cos(angle),y+d*Math.sin(angle)]],['#235cb0','#dd682a','#107661'][j],.016)});
+  disk(x,y,cfg.radius,hit?'#b63923':'#102e39');
+  line([[x,y],[x+.15*Math.cos(h),y+.15*Math.sin(h)]],'white',.03);
+  const status=a.querySelector('b');
+  status.textContent=hit?'Contact '+(n*cfg.dt).toFixed(2)+' s':n==run.length-1?'Complete':'Moving';
+  status.style.color=hit?'#ae3e1e':'#11695b';
+  a.querySelector('output').textContent='Clearance   '+gap.toFixed(3)+' m\nFront ray   '+f.toFixed(3)+' m\nWheels L/R  '+vl.toFixed(2)+' / '+vr.toFixed(2)+' m/s';
+ });
+ const c=$('#spikes').getContext('2d');c.clearRect(0,0,1500,100);
+ runs[2].forEach((row,j)=>{for(let b=0;b<2;b++)if(row[9+b]){
+ c.fillStyle=b?'#ce5919':'#235cb0';c.fillRect(j*2.49,48+48*b,2,-20*row[9+b])}});
+ c.fillStyle='#142b33';c.fillRect(k*2.49,0,3,100);
+}
+function pause(){playing=false;play.textContent='Play'}
+function tick(now){if(!playing)return;seek.value=Math.floor((now-start)/(1000*cfg.dt));draw();if(+seek.value>=600)pause();else requestAnimationFrame(tick)}
+play.onclick=()=>{if(playing)return pause();if(+seek.value>=600)seek.value=0;playing=true;play.textContent='Pause';start=performance.now()-seek.value*1000*cfg.dt;requestAnimationFrame(tick)};
+seek.oninput=()=>{pause();draw()};scene.onchange=()=>{pause();seek.value=0;draw()};draw();
+</script></html>

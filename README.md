@@ -1,8 +1,8 @@
 # Neuromorphic TurtleBot Navigation
 
-Can a TurtleBot3 use fewer neural spikes to avoid obstacles without reacting too late? This project investigates how to turn LiDAR ranges into spike trains and use those spikes to steer a differential-drive robot.
+Can a TurtleBot3 use fewer neural spikes to avoid obstacles without reacting too late? This project investigates how to turn Three simulated range rays into spike trains and use those spikes to steer a differential-drive robot.
 
-**Current milestone · [EXP-003](EXP003/README.md)** — The same neuron produced two spikes at both 10 cm and 65 cm in a 20 ms frame. The new benchmark compares counts, spike timing and eight distance channels on noisy readings and two simulated robot trajectories. Closed-loop steering is next.
+**Current milestone · [EXP-004](EXP004/README.md)** — Three range rays now drive two spiking motor neurons in a closed loop. In six selected 12-second scenarios the spiking controller avoided contact in five and the rule-based controller in four. Both collided from a 5 cm start. [Explore the trial metrics](EXP004/reference.csv).
 
 [View the encoding benchmark](EXP003/reference/overview.png) · [Run the robot replay](EXP002/README.md)
 
@@ -85,11 +85,11 @@ python run_experiment.py
 
 The [eight tests](EXP001/tests/test_lif.py) cover resting voltage, the firing boundary, the subthreshold trajectory, first-spike timing and reset, refractory hold, monotonicity, convergence and invalid inputs. The [experiment script](EXP001/run_experiment.py) prints six baseline rows and rewrites the three CSVs and figure in `EXP001/results/`. Save a copy before changing parameters.
 
-## Planned control loop
+## Closed-loop simulation
 
 ```mermaid
 flowchart TD
-    A["LiDAR ranges"] --> B["Left and right distance encoders"]
+    A["LiDAR ranges"] --> B["Latency encoding and event routing"]
     B --> C["LIF neurons"]
     C --> D["Spike counts over a short window"]
     D --> E["Left and right wheel speeds"]
@@ -97,14 +97,14 @@ flowchart TD
     F --> A
 ```
 
-The first controller will steer away from the side with stronger obstacle activity. A later comparison will test whether the controller can reduce its activity in open space while responding promptly to a new obstacle.
+The controller uses a hand-coded routing rule and two LIF neurons to brake the wheels. A later comparison will test whether the controller can reduce its activity in open space while responding promptly to a new obstacle.
 
 | Milestone | Question | Status |
 |---|---|---|
 | [EXP-001 · Single neuron](EXP001/README.md) | How closely do simulated spikes follow theory? | Validated |
 | [EXP-002 · 2D motion and sensing](EXP002/README.md) | Do wheel commands and range measurements agree with geometry? | Validated |
 | [EXP-003 · Distance encoding](EXP003/README.md) | How much distance information fits in one frame? | Offline benchmark |
-| EXP-004 · Closed-loop steering | Can the robot avoid walls using spike counts? | Next |
+| [EXP-004 · Closed-loop steering](EXP004/README.md) | Can the robot avoid contact using spike counts? | Simulation tested |
 | EXP-005 · TurtleBot3 | Does the controller transfer to ROS 2 and Gazebo? | Planned |
 | EXP-006 · Adaptive activation | Can activity drop without increasing collisions or delays? | Proposed |
 
@@ -114,4 +114,4 @@ For navigation trials, compare a rule-based controller, an always-active spiking
 
 [Experiment notes](EXP001/docs/findings.md) · [Reproduction log template](EXP001/docs/logbook.md) · [Baseline commit](https://github.com/pushkkal0201-bit/Neuromorphic-turtlebot-navigation/commit/8641906cbdf881a004bcbac25b3c448ae6fb7096)
 
-Pushkkal Gupta reproduced EXP-001 locally using an AI-assisted implementation. The later experiments cover scripted motion and offline encoding. Autonomous navigation performance and energy use remain open questions.
+Pushkkal Gupta reproduced EXP-001 locally using an AI-assisted implementation. Later experiments cover scripted motion, offline encoding and closed-loop steering. Generalization, goal reaching and energy use remain open questions.
