@@ -2,9 +2,11 @@
 
 Can a TurtleBot3 use fewer neural spikes to avoid obstacles without reacting too late? This project investigates how to turn LiDAR ranges into spike trains and use those spikes to steer a differential-drive robot.
 
-**Current milestone · EXP-001** — A single leaky integrate-and-fire (LIF) neuron has been tested against its analytical solution. At 2, 3 and 5 nA, simulated firing rates were within **0.93%** of theory using a 0.1 ms Euler step. Robot navigation remains a planned experiment.
+**Current milestone · [EXP-003](EXP003/README.md)** — The same neuron produced two spikes at both 10 cm and 65 cm in a 20 ms frame. The new benchmark compares counts, spike timing and eight distance channels on noisy readings and two simulated robot trajectories. Closed-loop steering is next.
 
-[Run the experiment](#quick-start) · [Inspect the model](EXP001/src/neurons/lif.py) · [Read the derivation](EXP001/docs/theory.md) · [Explore the results](EXP001/docs/findings.md)
+[View the encoding benchmark](EXP003/reference/overview.png) · [Run the robot replay](EXP002/README.md)
+
+[Run EXP-001](#quick-start) · [Inspect the model](EXP001/src/neurons/lif.py) · [Read the derivation](EXP001/docs/theory.md) · [Explore the results](EXP001/docs/findings.md)
 
 ## EXP-001 · When does a neuron fire?
 
@@ -100,9 +102,9 @@ The first controller will steer away from the side with stronger obstacle activi
 | Milestone | Question | Status |
 |---|---|---|
 | [EXP-001 · Single neuron](EXP001/README.md) | How closely do simulated spikes follow theory? | Validated |
-| EXP-002 · 2D motion and sensing | Do wheel commands and range measurements agree with geometry? | Next |
-| EXP-003 · Distance encoding | How do distance and noise affect first-spike latency? | Planned |
-| EXP-004 · Closed-loop steering | Can the robot avoid walls using spike counts? | Planned |
+| [EXP-002 · 2D motion and sensing](EXP002/README.md) | Do wheel commands and range measurements agree with geometry? | Validated |
+| [EXP-003 · Distance encoding](EXP003/README.md) | How much distance information fits in one frame? | Offline benchmark |
+| EXP-004 · Closed-loop steering | Can the robot avoid walls using spike counts? | Next |
 | EXP-005 · TurtleBot3 | Does the controller transfer to ROS 2 and Gazebo? | Planned |
 | EXP-006 · Adaptive activation | Can activity drop without increasing collisions or delays? | Proposed |
 
@@ -112,4 +114,4 @@ For navigation trials, compare a rule-based controller, an always-active spiking
 
 [Experiment notes](EXP001/docs/findings.md) · [Reproduction log template](EXP001/docs/logbook.md) · [Baseline commit](https://github.com/pushkkal0201-bit/Neuromorphic-turtlebot-navigation/commit/8641906cbdf881a004bcbac25b3c448ae6fb7096)
 
-Pushkkal Gupta reproduced EXP-001 locally using an AI-assisted implementation. The published results cover a deterministic single neuron under constant current. Robot performance and energy use remain open questions.
+Pushkkal Gupta reproduced EXP-001 locally using an AI-assisted implementation. The later experiments cover scripted motion and offline encoding. Autonomous navigation performance and energy use remain open questions.
