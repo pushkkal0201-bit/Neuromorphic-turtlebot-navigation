@@ -14,6 +14,8 @@
 
 Can a robot use the timing of spikes to turn away from obstacles before it runs out of room? This Python simulator connects three range measurements to a pair of leaky integrate-and-fire (LIF) neurons. Each neuron controls braking on one wheel.
 
+**[EXP-005 · Randomized benchmark](EXP005/README.md)** — Across 120 matched starts, the rule controller made contact 10 times. Both SNN variants made contact once, in the same trial. [Inspect all 360 runs](EXP005/reference/trials.csv).
+
 > **EXP-004 · Original benchmark.** The spiking controller avoided contact in **5 of 6** starting poses. The rule-based controller cleared **4 of 6**. Both hit the obstacle when starting just **5 cm** away.
 
 ## Close-range recovery
@@ -117,6 +119,7 @@ The simulator checks the entire circular body for contact. Steering sees only th
 | [003 · Sensory encoding](EXP003/README.md) | How much distance information survives encoding? | [Benchmark](EXP003/reference/benchmark.csv) · [Spike times](EXP003/reference/examples.csv) |
 | [004 · Closed-loop steering](EXP004/README.md) | Can spikes steer the robot away from obstacles? | [Trial metrics](EXP004/reference.csv) |
 | [004B · Close-range recovery](EXP004/RECOVERY.md) | Can the robot stop, pivot and resume motion? | [Paired trials](EXP004/recovery_reference.csv) |
+| [005 · Randomized trials](EXP005/README.md) | Does recovery help on new layouts? | [Summary](EXP005/reference/summary.csv) |
 
 ### EXP-001 · Neuron dynamics
 
@@ -217,8 +220,8 @@ Run EXP-002 without `--save-only` to open the interactive motion replay.
 
 - **Recovery under realistic motion.** Test wheel acceleration limits and side approaches where the front ray may miss an obstacle.
 - **Matched controls.** Give a non-spiking controller the same turn memory and smoothing. Repeat on unseen layouts with varied starting poses and sensor noise.
-- **EXP-005 · Planned TurtleBot3 simulation.** Evaluate transfer to ROS 2 and Gazebo using calibrated robot parameters.
-- **EXP-006 · Proposed adaptive activation.** Compare always-active and adaptive controllers on matched courses. Track response latency, collisions, active time and spike counts separately.
+- **EXP-006 · Planned TurtleBot3 simulation.** Evaluate transfer to ROS 2 and Gazebo using calibrated robot parameters.
+- **EXP-007 · Proposed adaptive activation.** Compare always-active and adaptive controllers on matched courses. Track response latency, collisions, active time and spike counts separately.
 
 ## Research record
 
