@@ -24,3 +24,9 @@ The EXP-006B preview chooses a direction on the initial scan. Equal open sides f
 Review results/run_*.csv for poses, scan ranges, spikes, proposed steering and commanded velocities. FINISH records a commanded stop at the odometry target. Check final velocity and review the GUI for contact separately. Laser range is measured from the sensor, not the robot surface. This demonstration cannot establish a collision-free success rate or isolate the effect of spikes.
 
 Offline tests include synthetic ray intersections with the box and a simple planar motion model at 5 Hz. Gazebo dynamics, latency, bridge behaviour and live stopping require local verification. Stale data, unexpected poses, blocked forward travel, close or invalid returns, and time limits can terminate the trial early.
+
+## Diagnose timing without moving
+
+With the simulation playing, run `python3 timing.py` from EXP006C. It observes /scan and /odom together for 45 wall seconds. It creates no velocity publisher. See results/timing_*.csv. Receipt ages are wall seconds since the latest callback. Signed skew is the scan stamp minus the odometry stamp in simulation seconds. Negative skew means the scan timestamp is earlier. The check uses the latest pair at each poll once both streams are present. A pause can trigger the limits.
+
+The unchanged drive limits are 1.5 s per receipt age and 0.45 s absolute skew. The drive program now includes timing columns in the run CSV and logs abort details in a matching .stop.txt file. A clean stationary check cannot exclude an intermittent problem while moving.

@@ -10,6 +10,7 @@ import time
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "EXP006B"))
 from observe import Preview
+from timing import sample, describe
 
 
 class Abort(Exception):
@@ -98,8 +99,10 @@ class Trial:
 
 
 def check_fresh(now, odom_wall, scan_wall, skew):
-    if now-odom_wall > 1.5 or now-scan_wall > 1.5 or abs(skew) > .45:
-        raise Abort("Stale sensor stream")
+    row = sample(now, odom_wall, scan_wall, skew)
+    if row["flags"]:
+        raise Abort("Stale sensor stream | "+describe(row))
+    return row
 
 
 def main():
@@ -152,7 +155,7 @@ def main():
                     continue
                 odom,ot = data["odom"]
                 scan,st = data["scan"]
-                check_fresh(now,ot,st,stamp(scan)-stamp(odom))
+                timing = check_fresh(now,ot,st,stamp(scan)-stamp(odom))
                 if not pub.get_subscription_count():
                     if previous is not None or now-begin > 20:
                         raise Abort("Bridge disconnected")
@@ -165,6 +168,7 @@ def main():
                                              abs(odom.twist.twist.angular.z)>.03):
                     raise Abort("Robot already moving")
                 row = trial.update(scan,pose(odom))
+                row.update(timing)
                 send(row["linear"],row["angular"])
                 if writer is None:
                     writer = csv.DictWriter(out,fieldnames=list(row))
@@ -175,6 +179,12 @@ def main():
                       f"front={row['front_m']:.2f} neural={row['action']}",flush=True)
                 if trial.phase == "FINISH":
                     break
+    except (Abort, ValueError) as exc:
+        if pub is not None:
+            send()
+        reason = f"{trial.phase} | {exc}"
+        path.with_suffix(".stop.txt").write_text(reason + "\n",encoding="utf-8")
+        raise
     finally:
         if pub is not None:
             for _ in range(5):
