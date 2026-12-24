@@ -1,18 +1,124 @@
+<div align="center">
+
 # Neuromorphic TurtleBot Navigation
 
-Can a TurtleBot3 use fewer neural spikes to avoid obstacles without reacting too late? This project investigates how to turn Three simulated range rays into spike trains and use those spikes to steer a differential-drive robot.
+**Obstacle avoidance with three range rays and two spiking motor neurons**
 
-**Current milestone · [EXP-004](EXP004/README.md)** — Three range rays now drive two spiking motor neurons in a closed loop. In six selected 12-second scenarios the spiking controller avoided contact in five and the rule-based controller in four. Both collided from a 5 cm start. [Explore the trial metrics](EXP004/reference.csv).
+![Python 3.11–3.12](https://img.shields.io/badge/Python-3.11–3.12-3776AB?logo=python&logoColor=white)
+![Simulation](https://img.shields.io/badge/Simulation-2D%20differential%20drive-00796B)
+![Sensor period](https://img.shields.io/badge/Sensor%20period-20%20ms-6246A8)
 
-[View the encoding benchmark](EXP003/reference/overview.png) · [Run the robot replay](EXP002/README.md)
+[Results](#navigation-results) · [Run the replay](#quick-start) · [Controller](#how-the-robot-steers) · [Experiments](#experiment-guide) · [Next tests](#next-tests)
 
-[Run EXP-001](#quick-start) · [Inspect the model](EXP001/src/neurons/lif.py) · [Read the derivation](EXP001/docs/theory.md) · [Explore the results](EXP001/docs/findings.md)
+</div>
 
-## EXP-001 · When does a neuron fire?
+Can a robot use the timing of spikes to turn away from obstacles before it runs out of room? This Python simulator connects three range measurements to a pair of leaky integrate-and-fire (LIF) neurons. Each neuron controls braking on one wheel.
 
-A distance encoder needs a useful operating range. If the input is too weak, a nearby obstacle may produce no spikes. If the first spike arrives too late, the robot may have little time to turn. This experiment measures both firing rate and time to first spike under constant input.
+> **The corner made the difference.** The spiking controller avoided contact in **5 of 6** starting poses. The rule-based controller cleared **4 of 6**. Both hit the obstacle when starting just **5 cm** away.
+
+## Navigation results
+
+[EXP-004](EXP004/README.md) compares three controllers across six hand-picked starts in one room. Each run starts with both wheels at 0.30 m/s and ends at first contact or 12 seconds. **Clear** means the robot avoided contact for the full trial. Times indicate first contact.
+
+| Initial pose | Straight | Rule-based | Spiking |
+|---|---:|---:|---:|
+| Head-on | 5.18 s | Clear | Clear |
+| Left offset | 5.74 s | Clear | Clear |
+| Right offset | 5.74 s | Clear | Clear |
+| Wall | 2.84 s | Clear | Clear |
+| Corner | 4.02 s | 9.60 s | Clear |
+| 5 cm gap | 0.18 s | 0.54 s | 0.48 s |
+| **Runs without contact** | **0/6** | **4/6** | **5/6** |
+
+| What to watch | What the measurements show |
+|---|---|
+| **Corner** | The spiking controller travelled 2.80 m and kept at least 15.1 cm of clearance. The rule-based controller made contact at 9.60 s. |
+| **Head-on** | Both avoided contact. The rule-based controller kept a larger minimum gap, 28.9 cm versus 22.3 cm. |
+| **5 cm gap** | The spiking controller made contact 60 ms earlier than the rule-based controller. Even with one wheel fully braked at −0.13 m/s and the other at 0.30 m/s, the centre still moves forward at 0.085 m/s. |
+
+[Inspect all 18 trials in the reference CSV](EXP004/reference.csv) · [Read the experimental protocol](EXP004/README.md)
+
+The six starts illustrate specific behaviours. They cannot establish a general success rate. The controllers also differ in routing, memory and smoothing, so the corner result alone cannot tell us how much spiking contributed.
+
+## Quick start
+
+Use Python 3.11 or 3.12 on a CPU. Keep all four experiment directories together. The simulator runs locally without a GPU, ROS 2, Gazebo or a physical robot.
+
+```sh
+git clone https://github.com/pushkkal0201-bit/Neuromorphic-turtlebot-navigation.git
+cd Neuromorphic-turtlebot-navigation
+```
+
+**Windows Command Prompt**
+
+```cmd
+python -m venv .venv
+call .venv\Scripts\activate.bat
+```
+
+**Linux or macOS**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+**On either platform**, install the dependencies, run the steering tests and generate the replay.
+
+```sh
+python -m pip install -r EXP004/requirements.txt
+cd EXP004
+python -m unittest discover -v
+python run.py
+```
+
+Open `results/index.html` in a browser. Select **Corner**, press **Play** and compare the paths at **9.60 s**. Switch to **5 cm gap** and watch the braking spikes alongside the robot's motion.
+
+The replay displays recorded trajectories. To try a different pose, edit `STARTS` in [trial.py](EXP004/trial.py) and rerun the script. Save any previous outputs first. Each run replaces the summary and 18 trajectory CSVs in `EXP004/results/`. Compare your summary with [reference.csv](EXP004/reference.csv).
+
+## How the robot steers
+
+```mermaid
+flowchart TD
+    A["Three range rays"] --> B["Encode distance as spike timing"]
+    B --> C["Route events by direction"]
+    C --> D["Left brake neuron"]
+    C --> E["Right brake neuron"]
+    D --> F["Count spikes over five frames"]
+    E --> F
+    F --> G["Apply wheel speeds one frame later"]
+    G --> H["Update robot pose"]
+    H --> A
+    H --> I["Check body clearance for evaluation"]
+    style B fill:#ccfbf1,stroke:#0f766e,color:#134e4a
+    style D fill:#ede9fe,stroke:#7c3aed,color:#4c1d95
+    style E fill:#ede9fe,stroke:#7c3aed,color:#4c1d95
+```
+
+1. **Sense.** Every 20 ms, rays at +45°, 0° and −45° measure distance from the robot centre. Each emits one event between 1 and 19 ms. Earlier events indicate smaller gaps.
+2. **Choose a turn.** A close left event activates the right brake and vice versa. A front event arriving by 6.9 ms selects the clearer side, with ties going left. The choice persists until the front event reaches 9.1 ms to limit rapid switching.
+3. **Integrate.** Two LIF neurons process the routed events in time order. They retain voltage between frames and use a 60 ms membrane time constant.
+4. **Brake.** Each wheel uses its neuron's spike count $n$ over the last five frames (100 ms). The next frame's wheel speed is $v = 0.30 - 0.43 \min(1,n/5)$ m/s.
+
+The simulator checks the entire circular body for contact. Steering sees only the three rays, which can miss obstacles between beams. A positive front range can therefore coexist with side contact.
+
+## Experiment guide
+
+| Experiment | Research question | Evidence |
+|---|---|---|
+| [001 · Neuron dynamics](EXP001/README.md) | When does a neuron fire? | [Theory](EXP001/docs/theory.md) · [Baseline](EXP001/results/baseline.csv) |
+| [002 · Motion and sensing](EXP002/README.md) | Does sampled contact agree with geometry? | [Scripted replay instructions](EXP002/README.md) |
+| [003 · Sensory encoding](EXP003/README.md) | How much distance information survives encoding? | [Benchmark](EXP003/reference/benchmark.csv) · [Spike times](EXP003/reference/examples.csv) |
+| [004 · Closed-loop steering](EXP004/README.md) | Can spikes steer the robot away from obstacles? | [Trial metrics](EXP004/reference.csv) |
+
+### EXP-001 · Neuron dynamics
+
+The simulated firing rates were within 1% of the analytical predictions at all three tested currents above threshold.
 
 ![Voltage traces, spike times, firing rates against theory and timestep errors for a single LIF neuron](EXP001/results/overview.png)
+
+<details>
+<summary><strong>Inspect the neuron model, equations and validation data</strong></summary>
 
 **Reading the figure.** At 1.5 nA the grey trace approaches the threshold without firing (A). Stronger input shortens the gaps between spikes (B). The simulated rates follow the analytical curve (C). The error depends on how frequently the simulator checks for a spike (D).
 
@@ -29,7 +135,7 @@ A distance encoder needs a useful operating range. If the input is too weak, a n
 
 [Baseline CSV](EXP001/results/baseline.csv) · [Parameter sweep CSV](EXP001/results/sensitivity.csv) · [Timestep comparison CSV](EXP001/results/timestep.csv)
 
-## Model and validation
+#### Model and validation
 
 The membrane voltage evolves toward an equilibrium set by the input current.
 
@@ -52,66 +158,63 @@ Two findings guide the next experiments.
 - **Spike timing depends on the simulation step.** Exponential integration gives the exact voltage between spikes for constant input, but the simulator checks for crossings only at step boundaries. Euler can cross early and partly offset that delay. The [timestep sweep](EXP001/results/timestep.csv) compares both methods from 0.01 to 1 ms.
 - **A longer reset hold reduces repeat firing.** At 3 nA, increasing the hold from 0 to 5 ms lowered the rate from 71.94 to 52.91 Hz. The first spike still arrived at 13.9 ms. A follow-up test should check whether a second obstacle signal arrives during that hold.
 
-## Quick start
+[Neuron implementation](EXP001/src/neurons/lif.py) · [Unit tests](EXP001/tests/test_lif.py) · [Findings](EXP001/docs/findings.md)
 
-Use Python 3.11 or 3.12 with NumPy and Matplotlib. EXP-001 runs on a CPU without ROS 2, Gazebo or robot hardware.
+</details>
 
-### Windows · Command Prompt
+### EXP-002 · Motion and sensing
 
-```cmd
-git clone https://github.com/pushkkal0201-bit/Neuromorphic-turtlebot-navigation.git
-cd Neuromorphic-turtlebot-navigation
-python -m venv .venv
-call .venv\Scripts\activate.bat
-python -m pip install -r EXP001\requirements.txt
+The front ray starts 1.70 m from the obstacle. Subtracting the 0.15 m body radius leaves 1.55 m of travel. At 0.30 m/s, contact should occur at **5.167 s**. The simulator detects it at **5.18 s**, within one 20 ms sample. A second run pivots from 3 to 5 seconds on a fixed schedule, providing a reference trajectory for testing the encoders.
+
+### EXP-003 · Sensory encoding
+
+At both **10 cm** and **65 cm**, the neuron fires twice in 20 ms. The first spike arrives at **7.5 ms** and **9.9 ms**, respectively. Timing preserves a distinction that counting loses.
+
+![Spike rasters, decoded gaps, noise sensitivity and approach replay](EXP003/reference/overview.png)
+
+The benchmark compares 10,000 seeded random gaps over 0–2 m. Each encoder receives the same Gaussian noise samples. The table reports mean absolute error against the clean gap.
+
+| Code | Distinct tokens | Mean error, clean (cm) | Mean error, 5 cm noise (cm) | Mean spikes per clean sample |
+|---|---:|---:|---:|---:|
+| Rate 20 | 3 | 17.35 | 17.68 | 1.10 |
+| Rate 100 | 14 | 3.89 | 5.38 | 7.47 |
+| Latency | 181 | 0.28 | 3.95 | 1.00 |
+| Population | 8 | 6.21 | 7.07 | 1.00 |
+
+Latency encoding gave the smallest error in this benchmark and supplies the steering input for EXP-004. The codes use different observation windows, timing precision and channel counts. Spike totals alone cannot establish energy savings.
+
+<details>
+<summary><strong>Reproduce EXP-001 through EXP-003</strong></summary>
+
+Start in the repository root with the virtual environment active. These commands regenerate local outputs. Copy any results you want to keep before running them.
+
+```sh
+python -m pip install -r EXP001/requirements.txt -r EXP002/requirements.txt -r EXP003/requirements.txt
 cd EXP001
 python -m unittest discover -s tests -v
 python run_experiment.py
-start results\overview.png
+cd ../EXP002
+python -m unittest -v
+python run.py --save-only
+cd ../EXP003
+python -m unittest discover -v
+python run.py
+cd ..
 ```
 
-### Linux or macOS
+Run EXP-002 without `--save-only` to open the interactive motion replay.
 
-```bash
-git clone https://github.com/pushkkal0201-bit/Neuromorphic-turtlebot-navigation.git
-cd Neuromorphic-turtlebot-navigation
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r EXP001/requirements.txt
-cd EXP001
-python -m unittest discover -s tests -v
-python run_experiment.py
-```
+</details>
 
-The [eight tests](EXP001/tests/test_lif.py) cover resting voltage, the firing boundary, the subthreshold trajectory, first-spike timing and reset, refractory hold, monotonicity, convergence and invalid inputs. The [experiment script](EXP001/run_experiment.py) prints six baseline rows and rewrites the three CSVs and figure in `EXP001/results/`. Save a copy before changing parameters.
+## Next tests
 
-## Closed-loop simulation
-
-```mermaid
-flowchart TD
-    A["LiDAR ranges"] --> B["Latency encoding and event routing"]
-    B --> C["LIF neurons"]
-    C --> D["Spike counts over a short window"]
-    D --> E["Left and right wheel speeds"]
-    E --> F["Robot motion in simulation"]
-    F --> A
-```
-
-The controller uses a hand-coded routing rule and two LIF neurons to brake the wheels. A later comparison will test whether the controller can reduce its activity in open space while responding promptly to a new obstacle.
-
-| Milestone | Question | Status |
-|---|---|---|
-| [EXP-001 · Single neuron](EXP001/README.md) | How closely do simulated spikes follow theory? | Validated |
-| [EXP-002 · 2D motion and sensing](EXP002/README.md) | Do wheel commands and range measurements agree with geometry? | Validated |
-| [EXP-003 · Distance encoding](EXP003/README.md) | How much distance information fits in one frame? | Offline benchmark |
-| [EXP-004 · Closed-loop steering](EXP004/README.md) | Can the robot avoid contact using spike counts? | Simulation tested |
-| EXP-005 · TurtleBot3 | Does the controller transfer to ROS 2 and Gazebo? | Planned |
-| EXP-006 · Adaptive activation | Can activity drop without increasing collisions or delays? | Proposed |
-
-For navigation trials, compare a rule-based controller, an always-active spiking controller and an adaptive controller on matched courses. Record collisions, completion time, minimum clearance and response latency. Track spike counts and active time separately. Measuring energy savings would require power measurements.
+- **Close-range recovery, proposed.** Compare the current spiking controller with an emergency stop-and-pivot variant under the same 20 ms delay. Measure contact, minimum clearance, time to resume forward motion and distance travelled so a stalled robot cannot pass on collision avoidance alone.
+- **Matched controls.** Give a non-spiking controller the same turn memory and smoothing. Repeat on unseen layouts with varied starting poses and sensor noise.
+- **EXP-005 · Planned TurtleBot3 simulation.** Evaluate transfer to ROS 2 and Gazebo using calibrated robot parameters.
+- **EXP-006 · Proposed adaptive activation.** Compare always-active and adaptive controllers on matched courses. Track response latency, collisions, active time and spike counts separately.
 
 ## Research record
 
-[Experiment notes](EXP001/docs/findings.md) · [Reproduction log template](EXP001/docs/logbook.md) · [Baseline commit](https://github.com/pushkkal0201-bit/Neuromorphic-turtlebot-navigation/commit/8641906cbdf881a004bcbac25b3c448ae6fb7096)
+**[Pushkkal Gupta](https://github.com/pushkkal0201-bit)** · [Reproduction log template](EXP001/docs/logbook.md) · [Baseline commit](https://github.com/pushkkal0201-bit/Neuromorphic-turtlebot-navigation/commit/8641906cbdf881a004bcbac25b3c448ae6fb7096)
 
-Pushkkal Gupta reproduced EXP-001 locally using an AI-assisted implementation. Later experiments cover scripted motion, offline encoding and closed-loop steering. Generalization, goal reaching and energy use remain open questions.
+This project uses AI-assisted implementations. The author reproduced EXP-001 locally. The tables above report repository reference results. The current controller uses hand-coded routing in an idealised 2D simulator. Training, goal-directed navigation, physical TurtleBot3 validation and power measurements remain outside the reported experiments.
