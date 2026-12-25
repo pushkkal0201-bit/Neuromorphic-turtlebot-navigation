@@ -14,6 +14,8 @@
 
 Can a robot use the timing of spikes to turn away from obstacles before it runs out of room? This Python simulator connects three range measurements to a pair of leaky integrate-and-fire (LIF) neurons. Each neuron controls braking on one wheel.
 
+**[EXP-006C · Gazebo Trial 3](EXP006C/TRIAL3.md)** — A simulated TurtleBot3 Burger turned left and passed one box in 20.4 seconds of simulation time. The SNN selected the direction and an odometry-based controller executed the manoeuvre. [Trajectory CSV](EXP006C/reference/trial3.csv)
+
 **[EXP-005 · Randomized benchmark](EXP005/README.md)** — Across 120 matched starts, the rule controller made contact 10 times. Both SNN variants made contact once, in the same trial. [Inspect all 360 runs](EXP005/reference/trials.csv).
 
 > **EXP-004 · Original benchmark.** The spiking controller avoided contact in **5 of 6** starting poses. The rule-based controller cleared **4 of 6**. Both hit the obstacle when starting just **5 cm** away.
@@ -50,7 +52,7 @@ The six starts illustrate specific behaviours. They cannot establish a general s
 
 ## Quick start
 
-Use Python 3.11 or 3.12 on a CPU. Keep all four experiment directories together. The simulator runs locally without a GPU, ROS 2, Gazebo or a physical robot.
+Use Python 3.11 or 3.12 on a CPU. Keep EXP001 through EXP004 together. The simulator runs locally without a GPU, ROS 2, Gazebo or a physical robot.
 
 ```sh
 git clone https://github.com/pushkkal0201-bit/Neuromorphic-turtlebot-navigation.git
@@ -220,11 +222,11 @@ Run EXP-002 without `--save-only` to open the interactive motion replay.
 
 - **Recovery under realistic motion.** Test wheel acceleration limits and side approaches where the front ray may miss an obstacle.
 - **Matched controls.** Give a non-spiking controller the same turn memory and smoothing. Repeat on unseen layouts with varied starting poses and sensor noise.
-- **EXP-006 · Planned TurtleBot3 simulation.** Evaluate transfer to ROS 2 and Gazebo using calibrated robot parameters.
+- **Gazebo repeatability.** Repeat the single-box trial with contact logging, then vary the starting position and box location.
 - **EXP-007 · Proposed adaptive activation.** Compare always-active and adaptive controllers on matched courses. Track response latency, collisions, active time and spike counts separately.
 
 ## Research record
 
 **[Pushkkal Gupta](https://github.com/pushkkal0201-bit)** · [Reproduction log template](EXP001/docs/logbook.md) · [Baseline commit](https://github.com/pushkkal0201-bit/Neuromorphic-turtlebot-navigation/commit/8641906cbdf881a004bcbac25b3c448ae6fb7096)
 
-This project uses AI-assisted implementations. The author reproduced EXP-001 locally. The tables above report repository reference results. The current controller uses hand-coded routing in an idealised 2D simulator. Training, goal-directed navigation, physical TurtleBot3 validation and power measurements remain outside the reported experiments.
+This project uses AI-assisted implementations. The author reproduced EXP-001 locally. The tables above report repository reference results. The 2D controller uses hand-coded routing. EXP-006C tests hybrid steering in Gazebo. Training, goal-directed navigation, physical TurtleBot3 validation and power measurements remain outside the reported experiments.
