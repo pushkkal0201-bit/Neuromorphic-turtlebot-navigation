@@ -14,6 +14,8 @@
 
 Can a robot use the timing of spikes to turn away from obstacles before it runs out of room? This Python simulator connects three range measurements to a pair of leaky integrate-and-fire (LIF) neurons. Each neuron controls braking on one wheel.
 
+**[EXP-006F · Angular coverage](EXP006F/README.md)** — Seven sectors were the smallest tested set to finish all 120 original and 120 new offline cases. [Compare first-turn event counts and finishes](EXP006F/reference/summary.csv)
+
 **[EXP-006E · Adaptive latency encoding](EXP006E/README.md)** — Full-range linear and adaptive codes both finished 101/120 paired offline cases. The original fixed code finished 80/120. [Compare reconstruction errors](EXP006E/reference/noise.csv)
 
 **[EXP-006D · Two-box comparison](EXP006D/README.md)** — In 120 matched offline cases, the SNN and a rule operating on the same latency codes made identical initial turns. The raw-distance rule finished 101 cases and both encoded approaches finished 80. [See the grouped results](EXP006D/reference/summary.csv)
