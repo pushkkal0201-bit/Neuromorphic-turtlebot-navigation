@@ -14,6 +14,8 @@
 
 Can a robot use the timing of spikes to turn away from obstacles before it runs out of room? This Python simulator connects three range measurements to a pair of leaky integrate-and-fire (LIF) neurons. Each neuron controls braking on one wheel.
 
+**[EXP-008 · Multi-obstacle robustness](EXP008/README.md)** — Across 180 held-out offline cases the path gate finished 114 versus 108 for EXP-007 selective activation. All six additional finishes came from one mirrored geometry at three noise levels. [Grouped results](EXP008/reference/summary.csv)
+
 **[EXP-007 · Selective sensory activation](EXP007/README.md)** — On 120 paired offline layouts, the selective controller matched all seven-sector velocity commands with 26.28% fewer input events. [Results by angle](EXP007/reference/summary.csv)
 
 **[EXP-006H · Closed-loop Gazebo trial](EXP006H/README.md)** — Compare three- and seven-sector steering with odometry feedback, local trajectory logs and browser replay. Live trials require explicit start.
