@@ -14,6 +14,8 @@
 
 Can a robot use the timing of spikes to turn away from obstacles before it runs out of room? This Python simulator connects three range measurements to a pair of leaky integrate-and-fire (LIF) neurons. Each neuron controls braking on one wheel.
 
+**[EXP-006D · Two-box comparison](EXP006D/README.md)** — In 120 matched offline cases, the SNN and a rule operating on the same latency codes made identical initial turns. The raw-distance rule finished 101 cases and both encoded approaches finished 80. [See the grouped results](EXP006D/reference/summary.csv)
+
 **[EXP-006C · Gazebo Trial 3](EXP006C/TRIAL3.md)** — A simulated TurtleBot3 Burger turned left and passed one box in 20.4 seconds of simulation time. The SNN selected the direction and an odometry-based controller executed the manoeuvre. [Trajectory CSV](EXP006C/reference/trial3.csv)
 
 **[EXP-005 · Randomized benchmark](EXP005/README.md)** — Across 120 matched starts, the rule controller made contact 10 times. Both SNN variants made contact once, in the same trial. [Inspect all 360 runs](EXP005/reference/trials.csv).

@@ -1,0 +1,13 @@
+layout,mode,n,finished,contacts,turned_away,differs_from_snn
+near,raw,40,40,0,40,0
+near,ticks,40,40,0,40,0
+near,snn,40,40,0,40,0
+far,raw,40,40,0,40,20
+far,ticks,40,20,0,20,0
+far,snn,40,20,0,20,0
+offset,raw,40,21,0,21,1
+offset,ticks,40,20,0,20,0
+offset,snn,40,20,0,20,0
+all,raw,120,101,0,101,21
+all,ticks,120,80,0,80,0
+all,snn,120,80,0,80,0
