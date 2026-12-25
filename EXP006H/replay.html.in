@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><title>EXP-006H · Trial replay</title>
+<style>body{background:#091626;color:#ecf5fa;font:16px system-ui;margin:3% auto;width:min(95%,1100px)}canvas{width:100%;border-radius:14px}button{background:#60e8cc;color:#09283a;border:0;padding:12px 20px;border-radius:8px;font:bold 15px system-ui;margin-right:10px}p{color:#acc3d6}</style>
+<canvas width="1280" height="720"></canvas><p>Reconstructed from odometry and nominal box poses. Playback follows simulation time.</p>
+<button id="play">Replay</button><button id="save">Record WebM</button>
+<script>
+const [boxes,rows]=__DATA__,canvas=document.querySelector('canvas'),c=canvas.getContext('2d');
+const X=x=>160+180*x,Y=y=>360-180*y;
+function label(t,x,y,size,color='#f2f7ff'){c.fillStyle=color;c.font='600 '+size+'px system-ui';c.fillText(t,x,y)}
+function draw(i){
+const r=rows[i];c.fillStyle='#0e2135';c.fillRect(0,0,1280,720);
+c.strokeStyle='#203c53';c.lineWidth=1;
+for(let a=-4;a<=4;a+=.5){c.beginPath();c.moveTo(X(a),0);c.lineTo(X(a),720);c.moveTo(0,Y(a));c.lineTo(665,Y(a));c.stroke()}
+for(const [x,y] of boxes){c.fillStyle='#fc8666';c.fillRect(X(x)-36,Y(y)-36,72,72)}
+c.beginPath();for(let j=0;j<=i;j++)c.lineTo(X(rows[j].x),Y(rows[j].y));c.strokeStyle='#59ebcb';c.lineWidth=5;c.stroke();
+c.save();c.translate(X(r.x),Y(r.y));c.rotate(-r.yaw);c.fillStyle='#59ebcb';c.beginPath();c.arc(0,0,27,0,Math.PI*2);c.fill();c.fillStyle='#092137';c.beginPath();c.moveTo(20,0);c.lineTo(-10,12);c.lineTo(-10,-12);c.fill();c.restore();
+c.fillStyle='#091626';c.fillRect(665,0,615,720);
+label('EXP-006H    /    ODOMETRY REPLAY',710,76,23,'#60e8cc');
+label(rows[0].inputs+' sectors   ·   '+Math.round(Math.atan2(boxes[1][1],boxes[1][0])*180/Math.PI)+'°',710,154,40);
+label(r.phase+'   /   '+r.turn,710,227,31,'#fcab84');
+['Time   '+r.t_s.toFixed(2)+' s','Front range   '+r.front_m.toFixed(2)+' m','Estimated gap   '+r.gap_proxy_m.toFixed(2)+' m','Input events   '+r.inputs,'Motor spikes   L '+r.left_spikes+'    R '+r.right_spikes].forEach((t,j)=>label(t,710,320+57*j,27));
+c.fillStyle='#60e8cc';c.fillRect(710,642,500*(i+1)/rows.length,5)}
+let token=0;
+function start(record){
+const id=++token,begin=performance.now();let i=0,rec;
+if(record){const parts=[];rec=new MediaRecorder(canvas.captureStream(30),{mimeType:'video/webm'});rec.ondataavailable=e=>parts.push(e.data);rec.onstop=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type:'video/webm'}));a.download='EXP006H-replay.webm';a.click();play.disabled=save.disabled=false};rec.start();play.disabled=save.disabled=true}
+function step(t){if(id!==token)return;while(i+1<rows.length&&rows[i+1].t_s<=(t-begin)/1000)i++;draw(i);if(i+1<rows.length)requestAnimationFrame(step);else if(rec)setTimeout(()=>rec.stop(),900)}
+requestAnimationFrame(step)}
+const play=document.querySelector('#play'),save=document.querySelector('#save');
+play.onclick=()=>start(false);save.onclick=()=>start(true);save.disabled=!window.MediaRecorder||!MediaRecorder.isTypeSupported('video/webm');start(false)
+</script>
