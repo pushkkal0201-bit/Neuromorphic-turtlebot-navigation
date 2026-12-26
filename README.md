@@ -14,6 +14,8 @@
 
 Can a robot use the timing of spikes to turn away from obstacles before it runs out of room? This Python simulator connects three range measurements to a pair of leaky integrate-and-fire (LIF) neurons. Each neuron controls braking on one wheel.
 
+**[EXP-011 · Multi-obstacle benchmark](EXP011/README.md)** — Raw and hybrid steering finished the same 112 of 120 paired offline cases. Replay isolates noisy corridor stops.
+
 **[EXP-010C · Dynamic Gazebo trial](EXP010C/README.md)** — Check a mirrored far-flank scene, then explicitly start one bounded drive with the EXP-009 planner and an odometry replay.
 
 **[EXP-010B · Stationary Gazebo preview](EXP010B/README.md)** — Compare fixed and adaptive steering on the same live scans and replay the EXP-009 planner in stationary scan pairs.
