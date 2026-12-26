@@ -1,18 +1,52 @@
-<div align="center">
-
 # Neuromorphic TurtleBot Navigation
 
-**Obstacle avoidance with three range rays and two spiking motor neurons**
+**How much does spike timing contribute to obstacle avoidance?** This project tests a hybrid controller in a Python simulator and in Gazebo with a simulated TurtleBot3 Burger. A spiking neural network (SNN) contributes steering decisions. A geometric planner selects headings, and separate checks can stop the robot.
 
-![Python 3.11–3.12](https://img.shields.io/badge/Python-3.11–3.12-3776AB?logo=python&logoColor=white)
-![Simulation](https://img.shields.io/badge/Simulation-2D%20differential%20drive-00796B)
-![Sensor period](https://img.shields.io/badge/Sensor%20period-20%20ms-6246A8)
+[Interactive corridor replay](https://spike-motion-lab-pg.exuberantstingray64.chatgpt.site/review.html) · [Week 1 PDF](https://spike-motion-lab-pg.exuberantstingray64.chatgpt.site/Week1_TurtleBot.pdf) · [All 22 experiment notes](docs/week-1.md) · [Original simulations](https://spike-motion-lab-pg.exuberantstingray64.chatgpt.site/#exp4) · [Quick start](#quick-start)
 
-[Results](#navigation-results) · [Run the replay](#quick-start) · [Controller](#how-the-robot-steers) · [Experiments](#experiment-guide) · [Next tests](#next-tests)
+## Week 1 findings
 
-</div>
+| Question | Observation | Evidence |
+|---|---|---|
+| Can the robot steer away on both sides? | Both mirrored Gazebo drives finished, with estimated minimum gaps of 21.04 and 20.93 cm. | [EXP-010C run summaries](docs/week-1.md#evidence-and-limitations) |
+| Does the hybrid controller finish more cases? | Raw and hybrid steering finished the same 112/120 cases. Their full command sequences matched in 53. | [EXP-011 paired trials](EXP011/reference/trials.csv) |
+| Does temporal steering improve corridor completion? | Spiking correction gained one finish, 54/84 versus 53/84. The gain was at 1 cm noise. | [EXP-012 by noise](EXP012/reference/summary.csv) |
+| Can the controller encode fewer events? | Selective activation reduced input events by 26.28% on the EXP-007 set. Electrical energy was not measured. | [EXP-007 counts](EXP007/reference/summary.csv) |
 
-Can a robot use the timing of spikes to turn away from obstacles before it runs out of room? This Python simulator connects three range measurements to a pair of leaky integrate-and-fire (LIF) neurons. Each neuron controls braking on one wheel.
+**Recommendation.** Keep the original hybrid baseline for demonstrations. In the fresh corridor cases the temporal median reduced proximity stops from 25 to 9, but blocked outcomes increased from 6 to 27. The replay lets you inspect all 496 offline trials, including stops.
+
+## Controller architecture
+
+```mermaid
+flowchart TD
+    A["LiDAR scan"] --> B["Sector distances"]
+    B --> C["Adaptive spike timing"]
+    C --> D["Spiking motor response"]
+    A --> E["Geometric heading scores"]
+    D --> F["Turn and pass controller"]
+    E --> F
+    O["Odometry"] --> F
+    F --> G["Motion and stop checks"]
+    A --> G
+    G --> H["Velocity or stop"]
+    H --> I["Simulated TurtleBot"]
+    I --> A
+    I --> O
+```
+
+The diagram describes the later hybrid system. The first four experiments below show how the individual parts developed. Gazebo drives require explicit opt-in. The offline benchmarks do not publish velocity commands.
+
+## Reproduce the corridor comparison
+
+Run from the repository root in an environment with Python 3.11 or 3.12 and NumPy.
+
+```bash
+cd EXP012 && python3 -m unittest discover -v && python3 noise012.py && python3 verify012.py
+```
+
+Expect nine tests and verification of 496 trials, 124 paired cases, 36 summary rows and 40 earlier baselines. [Inspect the protocol](EXP012/README.md) or [audit EXP-011 stops](EXP011/reference/stops.csv).
+
+## Experiment index
 
 **[EXP-012 · Noisy corridor steering](EXP012/README.md)** — A leaky spiking correction gained one finish in 84 fresh cases. It matched baseline completion at 3 and 4 cm noise.
 
@@ -39,6 +73,8 @@ Can a robot use the timing of spikes to turn away from obstacles before it runs 
 **[EXP-006E · Adaptive latency encoding](EXP006E/README.md)** — Full-range linear and adaptive codes both finished 101/120 paired offline cases. The original fixed code finished 80/120. [Compare reconstruction errors](EXP006E/reference/noise.csv)
 
 **[EXP-006D · Two-box comparison](EXP006D/README.md)** — In 120 matched offline cases, the SNN and a rule operating on the same latency codes made identical initial turns. The raw-distance rule finished 101 cases and both encoded approaches finished 80. [See the grouped results](EXP006D/reference/summary.csv)
+
+**[EXP-006B · Stationary sensor check](EXP006B/README.md)** — Preview steering on live Gazebo scans without publishing velocity commands.
 
 **[EXP-006C · Gazebo Trial 3](EXP006C/TRIAL3.md)** — A simulated TurtleBot3 Burger turned left and passed one box in 20.4 seconds of simulation time. The SNN selected the direction and an odometry-based controller executed the manoeuvre. [Trajectory CSV](EXP006C/reference/trial3.csv)
 
@@ -78,6 +114,8 @@ The six starts illustrate specific behaviours. They cannot establish a general s
 
 ## Quick start
 
+### Original EXP-004 simulation
+
 Use Python 3.11 or 3.12 on a CPU. Keep EXP001 through EXP004 together. The simulator runs locally without a GPU, ROS 2, Gazebo or a physical robot.
 
 ```sh
@@ -113,6 +151,8 @@ Open `results/index.html` in a browser. Select **Corner**, press **Play** and co
 The replay displays recorded trajectories. To try a different pose, edit `STARTS` in [trial.py](EXP004/trial.py) and rerun the script. Save any previous outputs first. Each run replaces the summary and 18 trajectory CSVs in `EXP004/results/`. Compare your summary with [reference.csv](EXP004/reference.csv).
 
 ## How the robot steers
+
+This section describes the original EXP-004 controller.
 
 ```mermaid
 flowchart TD
@@ -246,13 +286,12 @@ Run EXP-002 without `--save-only` to open the interactive motion replay.
 
 ## Next tests
 
-- **Recovery under realistic motion.** Test wheel acceleration limits and side approaches where the front ray may miss an obstacle.
-- **Matched controls.** Give a non-spiking controller the same turn memory and smoothing. Repeat on unseen layouts with varied starting poses and sensor noise.
-- **Gazebo repeatability.** Repeat the single-box trial with contact logging, then vary the starting position and box location.
-- **EXP-007 · Proposed adaptive activation.** Compare always-active and adaptive controllers on matched courses. Track response latency, collisions, active time and spike counts separately.
+- Separate low single-beam readings from sustained proximity events in recorded corridor runs. Retain the raw stop check.
+- Repeat mirrored Gazebo drives over varied starts with contact logging.
+- Report power only after measuring energy on a defined hardware platform.
 
 ## Research record
 
 **[Pushkkal Gupta](https://github.com/pushkkal0201-bit)** · [Reproduction log template](EXP001/docs/logbook.md) · [Baseline commit](https://github.com/pushkkal0201-bit/Neuromorphic-turtlebot-navigation/commit/8641906cbdf881a004bcbac25b3c448ae6fb7096)
 
-This project uses AI-assisted implementations. The author reproduced EXP-001 locally. The tables above report repository reference results. The 2D controller uses hand-coded routing. EXP-006C tests hybrid steering in Gazebo. Training, goal-directed navigation, physical TurtleBot3 validation and power measurements remain outside the reported experiments.
+The project uses AI-assisted implementations. Local reproductions include the EXP-011 and EXP-012 reference checks. The experiments use hand-designed control rules. Training, goal-directed navigation, physical TurtleBot3 validation and electrical measurements remain open.
