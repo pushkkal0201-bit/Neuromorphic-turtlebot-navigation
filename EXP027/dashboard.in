@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EXP-027 | Navigation laboratory</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f5f0;color:#152e36;font:16px/1.55 system-ui;margin:0}main{max-width:1140px;margin:auto;padding:32px 4%}header,.row{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}header,b,small,button,select{font:600 13px monospace}header,small{letter-spacing:1px;color:#15695f}h1,h2{font-weight:600;letter-spacing:-.04em;line-height:1.1;margin:18px 0}h1{font-size:clamp(36px,5vw,62px)}h2{font-size:30px}p{max-width:820px}section{margin-top:38px;border-top:1px solid #acc0bc;padding-top:20px}button,select{background:white;border:1px solid #bbccc6;border-radius:7px;padding:10px;cursor:pointer;color:inherit}button:hover{background:#d2f2ea}.lab{background:#102832;color:white;padding:20px;border-radius:16px;margin-top:20px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}canvas{width:100%;display:block;background:#142f3b;border-radius:8px}h3{margin:12px 0 8px;font-size:17px}.lab b{color:#c3d6df;display:block;margin-top:8px}.lab button{color:#112c35}.lab .row{justify-content:flex-start}.lab select{background:#1d414c;border-color:#42606b;max-width:100%}input{flex:1;accent-color:#70e9c5;min-width:80px}.track{margin-top:20px}#play{background:#70e9c5;width:90px}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:9px;border-bottom:1px solid #d4ddd9}td:first-child,th:first-child{text-align:left}th{color:#47646b}.scroll{overflow:auto}.bar{display:inline-block;background:#177e74;height:9px;border-radius:2px;margin-right:8px}.muted{color:#526870;font-size:14px}footer{padding:30px 0;color:#506870} @media(max-width:680px){.grid{grid-template-columns:1fr}.lab{padding:12px}.bar{display:none}td,th{padding:6px}header{font-size:11px}}@media print{button,input,select{display:none}section,.lab{break-inside:avoid}*{print-color-adjust:exact}main{padding:0}}
+</style>
+<main><header>EXP-027 &nbsp; / &nbsp; NEUROMORPHIC NAVIGATION <button onclick="print()">Print report</button></header>
+<h1>Same finish rate, different paths?</h1>
+<p>Both controllers finished the same <strong>112 of 120</strong> simulated cases. Their commands differed in 67 pairs. Explore where those differences mattered for clearance and where both controllers stopped.</p>
+<div class="lab">
+<div class="row"><select id="family" aria-label="Layout family"><option>staggered</option><option>funnel</option><option>corridor</option></select>
+<select id="trial" aria-label="Trial number"></select><button id="fail">Show a stop</button><button id="diff">Largest gap difference</button></div>
+<div class="grid"><div><h3 style="color:#ffbe79">Raw ranges</h3><canvas width="800" height="540" id="raw"></canvas><b id="rawInfo"></b></div>
+<div><h3 style="color:#70e9c5">Hybrid SNN</h3><canvas width="800" height="540" id="hybrid"></canvas><b id="hybridInfo"></b></div></div>
+<div class="row track"><button id="play">Replay</button><input id="time" type="range" min="0" value="0" aria-label="Simulation step"><output id="clock"></output><select id="speed" aria-label="Playback speed"><option value="1">1×</option><option value="3" selected>3×</option><option value="6">6×</option></select></div>
+<b id="info"></b><b>Top view · 0.5 m grid · Dashed line at x = 1.25 m · Endpoints stay visible</b></div>
+<section><small>01 &nbsp; / &nbsp; EXP-011 REPRODUCTION</small><h2>All eight incomplete pairs were noisy corridors</h2>
+<p>The same planner, geometry and noise sequence were used for each pair. Only the turn decision and motor corrections changed. Each table row groups the same experiment by layout or noise level.</p><div class="scroll" id="nav"></div>
+<p id="stats"></p><p class="muted">Δ is hybrid minus raw minimum sampled disk-to-box clearance. Mirrored layouts and repeat scans share geometry. These descriptive results cannot establish equivalence on unseen layouts.</p></section>
+<section><small>02 &nbsp; / &nbsp; EXP-020 DETECTOR STRESS TEST</small><h2>Motion tracking recovered more targets</h2><div id="stress" class="scroll"></div>
+<p>Motion LIF detected four fewer sampled targets than motion pair and flagged 470 fewer clear frames. Recall excludes 72 targets that fell between scans. False-frame rates use 47,608 clear frames.</p></section>
+<section><small>03 &nbsp; / &nbsp; EXP-023 HISTORY TEST</small><h2>What changed after the threshold repair?</h2><div id="hist" class="scroll"></div><p>With no gap after prior exposure, the approach detector missed one target that fixed detected and responded later on ten. In the separate stress set it retained all fixed detections with 352 fewer false frames.</p></section>
+<section><small>04 &nbsp; / &nbsp; EXP-026 ACTIVITY</small><h2>Fewer events can mean fewer detections</h2><div id="events" class="scroll"></div><p>Each cell shows active frames out of 95, followed by total beam events. The thin target produced only 36 active frames for the spiking detector. The full panel produced 72 for all three methods.</p>
+<p class="muted">These counts measure activity. Measure latency locally with EXP-026. Power and energy require hardware measurements. The simulation does not establish physical robot safety.</p></section>
+<footer>Pushkkal Gupta &nbsp; / &nbsp; TurtleBot navigation study · Offline simulation · No ROS connection</footer></main>
+<script>
+const data=__DATA__, $=id=>document.getElementById(id), rows=data.rows;
+let active,scale,frame=0,playing=false,last=0;
+function show(i){
+ active=rows[i];$('family').value=active.family;
+ $('trial').innerHTML=rows.map((r,j)=>r.family===active.family?'<option value="'+j+'">Pair '+(j+1)+' · '+r.noise_cm+' cm noise · '+(r.raw.outcome==='FINISH'?'finish':'stop')+'</option>':'').join('');
+ $('trial').value=i;
+ const points=[...active.boxes,...active.raw.path,...active.hybrid.path];
+ scale=Math.min(375/Math.max(...points.map(p=>Math.abs(p[0]-.9)+.28)),245/Math.max(...points.map(p=>Math.abs(p[1])+.28)));
+ $('time').max=Math.max(active.raw.path.length,active.hybrid.path.length)-1;
+ $('info').textContent='Seed '+active.seed+' · '+(active.identical?'Identical':'Different')+' commands · Hybrid totals: '+active.hybrid.inputs+' inputs, '+active.hybrid.motor+' motor spikes';
+ seek(+$('time').max);pause()
+}
+function draw(mode,color){
+ const c=$(mode).getContext('2d'),r=active[mode],k=Math.min(frame,r.path.length-1),[x,y,w]=r.path[k];
+ c.clearRect(0,0,800,540);c.save();c.translate(400-.9*scale,270);c.scale(scale,-scale);
+ function line(x,y,u,v){c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke()}
+ c.lineWidth=1/scale;c.strokeStyle='#29505c';
+ for(let i=-10;i<=10;i+=.5){line(i,-10,i,10);line(-10,i,10,i)}
+ c.strokeStyle='#91aec1';c.lineWidth=2/scale;c.setLineDash([.06,.05]);line(1.25,-10,1.25,10);c.setLineDash([]);
+ c.fillStyle='#8c9fac';for(const [u,v] of active.boxes)c.fillRect(u-.2,v-.2,.4,.4);
+ c.strokeStyle=color;c.lineWidth=5/scale;c.beginPath();r.path.slice(0,k+1).forEach(([u,v])=>c.lineTo(u,v));c.stroke();
+ c.fillStyle=color;c.translate(x,y);c.rotate(w);c.beginPath();c.arc(0,0,.15,0,Math.PI*2);c.fill();
+ c.fillStyle='#122e39';c.beginPath();c.moveTo(.11,0);c.lineTo(-.06,.075);c.lineTo(-.06,-.075);c.fill();c.restore();
+ $(mode+'Info').textContent=k===r.path.length-1?r.outcome+' · Min gap '+r.gap_cm.toFixed(2)+' cm':'x '+x.toFixed(2)+' m   /   y '+y.toFixed(2)+' m'
+}
+function seek(k){frame=k;$('time').value=k;$('clock').textContent=(.2*k).toFixed(1)+' s';draw('raw','#ffbe79');draw('hybrid','#70e9c5')}
+let request;
+function pause(){playing=false;cancelAnimationFrame(request);$('play').textContent=frame==$('time').max?'Replay':'Play'}
+function tick(t){if(!playing)return;const step=200/+$('speed').value;if(t-last>=step){last+=step;seek(frame+1)}if(frame>=+$('time').max)pause();else request=requestAnimationFrame(tick)}
+$('play').onclick=()=>{if(playing)return pause();if(frame==$('time').max)seek(0);playing=true;$('play').textContent='Pause';last=performance.now();request=requestAnimationFrame(tick)};
+$('time').oninput=e=>{seek(+e.target.value);pause()};
+$('family').onchange=e=>show(rows.findIndex(r=>r.family===e.target.value));$('trial').onchange=e=>show(+e.target.value);
+$('fail').onclick=()=>show(rows.findIndex(r=>r.raw.outcome!=='FINISH'));
+const delta=r=>Math.abs(r.raw.gap_cm-r.hybrid.gap_cm);
+$('diff').onclick=()=>show(rows.map(delta).indexOf(Math.max(...rows.map(delta))));
+function table(id,h,a){$(id).innerHTML='<table><thead><tr>'+h.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+a.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+table('nav',['Cases','Raw','Hybrid','Same commands','Mean Δ (cm)'],data.summary.map(r=>[r.group.replace('family=','').replace('noise_cm=','Noise · ')+(r.group.includes('noise')?' cm':''),r.raw+'/'+r.pairs,r.hybrid+'/'+r.pairs,r.identical,r.mean_delta_cm.toFixed(3)]));
+const s=data.summary[0];$('stats').textContent='Median paired Δ '+s.median_delta_cm.toFixed(3)+' cm. Hybrid activity totaled '+s.inputs.toLocaleString('en-US')+' inputs and '+s.motor.toLocaleString('en-US')+' motor spikes.';
+const pct=(n,d)=>(100*n/d).toFixed(2)+'%';
+table('stress',['Detector','Hits','Recall','False frames','Beam events'],data.stress.map(r=>[r.method,r.hits+'/'+r.sampled,'<span class="bar" style="width:'+120*r.hits/r.sampled+'px"></span>'+pct(r.hits,r.sampled),pct(r.false,r.clear),r.events]));
+table('hist',['Set','Detector','Hits','False frames','Later vs fixed'],data.history.map(r=>[r.group==='gap_0'?'No gap':'Stress',r.method,r.hits+'/'+r.sampled,r.false+'/'+r.clear,r.later_fixed]));
+table('events',['Scene','Raw','Motion pair','Approach LIF'],['clear','thin','panel','clutter'].map(n=>[n,...data.activity.filter(r=>r.case===n).map(r=>r.alarm_frames+' / '+r.beam_events)]));
+$('diff').click()
+</script></html>

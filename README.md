@@ -4,6 +4,8 @@
 
 [Interactive corridor replay](https://spike-motion-lab-pg.exuberantstingray64.chatgpt.site/review.html) · [Week 1 PDF](https://spike-motion-lab-pg.exuberantstingray64.chatgpt.site/Week1_TurtleBot.pdf) · [All 22 experiment notes](docs/week-1.md) · [Original simulations](https://spike-motion-lab-pg.exuberantstingray64.chatgpt.site/#exp4) · [Quick start](#quick-start)
 
+**[EXP-027 · Final evaluation and replay](EXP027/README.md)** — Reproduces 120 matched navigation pairs and generates a standalone interactive dashboard with detector comparisons.
+
 **[EXP-026 · Detector efficiency](EXP026/README.md)** — Compares per-scan processing times and verifies beam outputs on matched synthetic streams with optional private replay.
 
 **[EXP-025B · Yielding to a moving panel](EXP025B/README.md)** — A Gazebo-only trial combines raw-range braking and neural confirmation before a short right turn and exit. Includes offline tests and local trajectory export.

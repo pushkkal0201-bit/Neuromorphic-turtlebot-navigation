@@ -1,0 +1,8 @@
+group,pairs,raw,hybrid,discordant,identical,mean_delta_cm,median_delta_cm,inputs,motor
+all,120,112,112,0,53,-0.01768,0.0,50253,5696
+family=staggered,40,40,40,0,21,0.11627,0.0,13637,346
+family=funnel,40,40,40,0,19,-0.00629,0.0,17295,2027
+family=corridor,40,32,32,0,13,-0.16303,0.0,19321,3323
+noise_cm=0,24,24,24,0,8,0.06505,0.0,10184,1179
+noise_cm=1,48,48,48,0,20,0.02895,0.0,20371,2362
+noise_cm=3,48,40,40,0,25,-0.10568,0.0,19698,2155
