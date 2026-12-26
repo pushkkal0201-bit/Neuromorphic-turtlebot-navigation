@@ -101,3 +101,53 @@ class Tests(unittest.TestCase):
     def test_moving_start(self):
         with self.assertRaises(y.Abort):
             y.Trial().step(0,np.full(360,.65),(0,0,0),.02)
+
+
+class StreamingTests(unittest.TestCase):
+    def test_limits(self):
+        y.watchdog(150,1.5,True)
+        y.watchdog(8,8,False)
+        for args, label in [((151,0,True),"wall limit"),((9,9,False),"Startup"),
+                            ((62,1.501,True),"Scan progress")]:
+            with self.assertRaisesRegex(y.Abort,label):
+                y.watchdog(*args)
+
+    def test_beam_equivalence(self):
+        rng = np.random.default_rng(2502)
+        x = rng.choice([.17,.19,.20,.21,.25,.26,.35,np.inf],(130,360))
+        x[:12] = .23
+        x[12:15, [358,359,0,1]] = .19
+        t = np.arange(len(x))*.2
+        ref = y.c.r.detect(x,t)["approach"]
+        pair = y.c.r.a.detect(x,t,"motion_pair")
+        stream = y.Stream()
+        for i,z in enumerate(x):
+            a,b = stream.step(z)
+            np.testing.assert_array_equal(a,ref[i])
+            np.testing.assert_array_equal(b,pair[i])
+
+    def test_priming(self):
+        a,b = y.Stream().step(np.full(360,.18))
+        self.assertFalse(a.any() or b.any())
+
+    def test_replay(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder)/"scans.npz"
+            np.savez_compressed(path,ranges=np.stack(trial_run().frames))
+            y.replay(path)
+            np.savez_compressed(path,ranges=np.zeros((1,360)))
+            with self.assertRaises(ValueError):
+                y.replay(path)
+
+    def test_stall_stops(self):
+        node = Mock()
+        node.create_publisher.return_value.get_subscription_count.return_value = 1
+        trial = y.Trial()
+        trial.rows.append({})
+        def msg():
+            return O(header=O(),twist=O(linear=O(),angular=O()))
+        with patch.object(y.time,"sleep"),patch.object(y.time,"monotonic",side_effect=[0,0,1.6]):
+            with self.assertRaisesRegex(y.Abort,"Scan progress"):
+                y.drive(node,Mock(),{},(0,0,0),trial,msg)
+        self.assertEqual(trial.timing["since_step_s"],1.6)
+        self.assertEqual(node.create_publisher.return_value.publish.call_count,5)

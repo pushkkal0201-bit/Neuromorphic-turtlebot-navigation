@@ -31,3 +31,17 @@ Ctrl+C requests a stop. The script sends five zero commands on exit and attempts
 Local results include trajectory.csv, summary.json, scans.npz and path.svg. Coordinates use odometry relative to the starting pose. The gap proxy subtracts 0.15 m from the smallest LiDAR range, ignoring exact footprint, sensor offset and noise. It is an estimate only. Detector delays use the first left-side raw return below 20 cm as zero. Brake-to-still time uses the first subsequent scan with measured speed below 0.005 m/s. Timing resolution is 200 ms. FINISH indicates the commanded exit distance was reached. Verify final rest separately.
 
 A synthetic 5 Hz fixture tests the state sequence and interruption handling. Live Gazebo performance remains to be measured.
+
+## Diagnosing an interrupted run
+
+Run the following from EXP025B, replacing RUN_ID with a saved trial directory name.
+
+```bash
+python3 yield025.py --replay results/RUN_ID/scans.npz
+```
+
+This offline mode reads saved ranges only. It uses no ROS connection. It compares the two streaming detectors with the original full-history calculation for every scan after first-frame priming and reports detector-only timings. It assumes the original uniform 5 Hz grid. Offline timing cannot reconstruct missed callbacks or prove what caused a previous stall.
+
+The live path retains only the detector state needed for the next update. Raw scans are still buffered for export. Motion limits and stop thresholds are unchanged. The watchdog distinguishes startup (8 seconds), lack of scan progress (1.5 seconds after starting), and total drive time (150 seconds). These are wall-clock limits. The 26-second simulation limit is separate.
+
+For new runs, inspect last_timing in summary.json for callback ages, simulation stamps, time since the last processed scan and spin duration. The trajectory CSV records decision time, sensor ages, skew and whether a command was published. A successful publish does not confirm execution. The gap between processed scans includes calculation, callback handling and waiting for the simulator.

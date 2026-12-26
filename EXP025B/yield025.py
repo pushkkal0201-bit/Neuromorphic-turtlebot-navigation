@@ -10,6 +10,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent / name) for name in ("EXP025", "EXP006H")]
 import crossing025 as c
+from stream025 import Stream, replay
 import drive as h
 from dodge import Abort, check_fresh, pose, stamp
 
@@ -19,6 +20,8 @@ END = {"FINISH", "STOP"}
 
 class Trial:
     def __init__(self):
+        self.stream = Stream()
+        self.timing = {}
         self.phase = "WAIT"
         self.frames = []
         self.rows = []
@@ -45,11 +48,8 @@ class Trial:
         if self.phase == "WAIT" and (abs(velocity) >= .005 or math.hypot(x,y) > .005 or abs(yaw) > .02):
             raise Abort("Burger moved before trial")
         self.frames.append(z.copy())
-        # Re-evaluate the causal prefix; never expose future frames.
-        masks = c.r.detect(np.stack(self.frames), np.arange(len(self.frames))*.2) if self.rows else None
-        spike = int(masks["approach"][-1,c.SIDE].sum()) if masks else 0
-        pair = c.r.a.detect(np.stack(self.frames), np.arange(len(self.frames))*.2,
-                            "motion_pair")[-1] if masks else np.zeros(360,bool)
+        spikes, pair = self.stream.step(z)
+        spike = int(spikes[c.SIDE].sum())
         nearest = float(z.min())
         side = c.SIDE & (z < .45)
         bearing = float(np.median(np.degrees(s.ANGLES[side]))) if side.any() else None
@@ -120,7 +120,7 @@ def report(folder,trial,status):
     brake = next((a["stamp"] for a in rows if a["phase"]=="HOLD"),None)
     stopped = next((a["stamp"] for a in rows if brake is not None and
                     a["stamp"]>brake and abs(a["speed"])<.005),None)
-    summary = dict(status=status,scans=len(rows),minimum_gap_proxy_m=min(
+    summary = dict(status=status,last_timing=trial.timing,scans=len(rows),minimum_gap_proxy_m=min(
         (a["gap_proxy_m"] for a in rows),default=None), approach_ms=delay("approach_spikes"),
         pair_ms=delay("pair_events"),brake_to_still_ms=round((stopped-brake)*1000)
         if stopped is not None else None)
@@ -149,6 +149,15 @@ def graph(node):
             raise Abort("Expected one Gazebo bridge on "+topic)
 
 
+def watchdog(elapsed, gap, active):
+    if elapsed > 150:
+        raise Abort(f"Trial wall limit: {elapsed:.3f}s > 150s")
+    if not active and gap > 8:
+        raise Abort(f"Startup timeout: {gap:.3f}s > 8s")
+    if active and gap > 1.5:
+        raise Abort(f"Scan progress timeout: {gap:.3f}s > 1.5s")
+
+
 def drive(node,spin,data,start,trial,TwistStamped):
     pub = node.create_publisher(TwistStamped,"/cmd_vel",1)
     def send(v=0.,w=0.):
@@ -161,10 +170,15 @@ def drive(node,spin,data,start,trial,TwistStamped):
         begin = progress = time.monotonic()
         last = None
         while True:
+            before_spin = time.monotonic()
             spin(node,timeout_sec=.04)
             now = time.monotonic()
-            if now-begin > 150 or now-progress > (1.5 if trial.rows else 8):
-                raise Abort("Wall time or sensor timeout")
+            trial.timing = dict(elapsed_s=now-begin, since_step_s=now-progress,
+                                spin_s=now-before_spin, last_processed_stamp=last)
+            for key,(msg,received) in data.items():
+                trial.timing[key+"_age_s"] = now-received
+                trial.timing[key+"_stamp"] = stamp(msg)
+            watchdog(now-begin, now-progress, bool(trial.rows))
             if len(data)<2 or now-begin < .6:
                 continue
             if pub.get_subscription_count()!=1:
@@ -186,11 +200,16 @@ def drive(node,spin,data,start,trial,TwistStamped):
             if not abs(twist.angular.z)<.55:
                 raise Abort("Unexpected rotation")
             row = trial.step(ts,scan.ranges,xyz,twist.linear.x)
+            row.update(elapsed_s=now-begin, scan_progress_s=now-progress,
+                       scan_age_s=now-st, odom_age_s=now-ot, skew_s=ts-stamp(odom),
+                       decision_ms=1000*(time.monotonic()-now), published=False)
+            trial.timing["decision_ms"] = row["decision_ms"]
             if row["linear"] or row["angular"]:
                 check_fresh(time.monotonic(),ot,st,ts-stamp(odom))
                 if time.monotonic()-now > .25:
                     raise Abort("Decision processing too slow")
             send(row["linear"],row["angular"])
+            row["published"] = True
             progress,last = now,ts
             if len(trial.rows)==1 or row["phase"]!=trial.rows[-2]["phase"]:
                 print("{phase} x={x:.3f} y={y:.3f} nearest={nearest_m:.3f} {reason}".format(**row),flush=True)
@@ -208,7 +227,11 @@ def main():
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--check",action="store_true")
     group.add_argument("--gazebo-drive",action="store_true")
+    group.add_argument("--replay",type=Path,metavar="SCANS_NPZ")
     args = parser.parse_args()
+    if args.replay:
+        replay(args.replay)
+        return
     import rclpy
     from rclpy.signals import SignalHandlerOptions
     from rclpy.qos import qos_profile_sensor_data
