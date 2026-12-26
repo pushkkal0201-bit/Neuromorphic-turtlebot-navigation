@@ -4,6 +4,10 @@
 
 [Interactive corridor replay](https://spike-motion-lab-pg.exuberantstingray64.chatgpt.site/review.html) · [Week 1 PDF](https://spike-motion-lab-pg.exuberantstingray64.chatgpt.site/Week1_TurtleBot.pdf) · [All 22 experiment notes](docs/week-1.md) · [Original simulations](https://spike-motion-lab-pg.exuberantstingray64.chatgpt.site/#exp4) · [Quick start](#quick-start)
 
+**[EXP-029 · Matched course](EXP029/README.md)** — Compares contacts, timeouts, finish times and spike counts across 180 offline runs. Gating removed 27.82% of SNN input tokens with unchanged wheel commands.
+
+**[EXP-028 · Wake on danger](EXP028/README.md)** — Tests silence in open space, reactivation and retained braking history in three scripted sequences.
+
 **[EXP-027 · Final evaluation and replay](EXP027/README.md)** — Reproduces 120 matched navigation pairs and generates a standalone interactive dashboard with detector comparisons.
 
 **[EXP-026 · Detector efficiency](EXP026/README.md)** — Compares per-scan processing times and verifies beam outputs on matched synthetic streams with optional private replay.

@@ -1,0 +1,10 @@
+scenario,phase,frames,baseline_inputs,gated_inputs,motor_each
+front,open,100,300,0,0
+front,near,50,150,150,50
+front,clear,100,300,0,0
+left,open,100,300,0,0
+left,near,50,150,150,50
+left,clear,100,300,0,0
+right,open,100,300,0,0
+right,near,50,150,150,50
+right,clear,100,300,0,0
