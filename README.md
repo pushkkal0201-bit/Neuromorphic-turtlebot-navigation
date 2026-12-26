@@ -4,6 +4,8 @@
 
 [Interactive corridor replay](https://spike-motion-lab-pg.exuberantstingray64.chatgpt.site/review.html) · [Week 1 PDF](https://spike-motion-lab-pg.exuberantstingray64.chatgpt.site/Week1_TurtleBot.pdf) · [All 22 experiment notes](docs/week-1.md) · [Original simulations](https://spike-motion-lab-pg.exuberantstingray64.chatgpt.site/#exp4) · [Quick start](#quick-start)
 
+**[EXP-020 · Moving targets in clutter](EXP020/README.md)** — Across 1,728 synthetic episodes, motion LIF detected 2,066/2,808 sampled targets versus 2,070 for motion pair, with 470 fewer false alarm frames.
+
 **[EXP-019 · Motion across LiDAR beams](EXP019/README.md)** — On 4 mm crossings, motion-aware LIF detected 215/324 against 72/324 for connected LIF and 216/324 for a conventional motion window. The motion-aware LIF recorded fewer false frames than the conventional window.
 
 **[EXP-018 · Thin moving obstacles](EXP018/README.md)** — For 4 mm disks, connected LIF detected 273/612 sampled encounters versus 266/612 with a conventional two-scan fallback, with 39 additional false alarm frames.
