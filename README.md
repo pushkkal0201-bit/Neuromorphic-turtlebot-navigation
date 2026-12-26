@@ -4,6 +4,8 @@
 
 [Interactive corridor replay](https://spike-motion-lab-pg.exuberantstingray64.chatgpt.site/review.html) · [Week 1 PDF](https://spike-motion-lab-pg.exuberantstingray64.chatgpt.site/Week1_TurtleBot.pdf) · [All 22 experiment notes](docs/week-1.md) · [Original simulations](https://spike-motion-lab-pg.exuberantstingray64.chatgpt.site/#exp4) · [Quick start](#quick-start)
 
+**[EXP-025B · Yielding to a moving panel](EXP025B/README.md)** — A Gazebo-only trial combines raw-range braking and neural confirmation before a short right turn and exit. Includes offline tests and local trajectory export.
+
 **[EXP-025 · Moving target observation](EXP025/README.md)** — Stage one compares LiDAR detector timing as a temporary target passes a stationary Burger. Offline tests cover synthetic crossings and mocked cleanup.
 
 **[EXP-024 · Stationary Gazebo observation](EXP024/README.md)** — Read-only LiDAR probe and EXP-014 recording replay. On 216 fresh synthetic episodes the corrected detector caught 236/350 sampled targets with 949 false frames versus 1,144 for fixed LIF.
