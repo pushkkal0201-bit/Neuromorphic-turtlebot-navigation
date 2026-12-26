@@ -4,6 +4,8 @@
 
 [Interactive corridor replay](https://spike-motion-lab-pg.exuberantstingray64.chatgpt.site/review.html) · [Week 1 PDF](https://spike-motion-lab-pg.exuberantstingray64.chatgpt.site/Week1_TurtleBot.pdf) · [All 22 experiment notes](docs/week-1.md) · [Original simulations](https://spike-motion-lab-pg.exuberantstingray64.chatgpt.site/#exp4) · [Quick start](#quick-start)
 
+**[EXP-023 · Recovering approaches after clutter](EXP023/README.md)** — The combined correction recovered 33 of 34 lost detections after immediate clutter and reduced false frames by 11.8% versus fixed LIF on the EXP-021 replay.
+
 **[EXP-022 · Clutter history and missed approaches](EXP022/README.md)** — Adaptive LIF detected 307/390 sampled encounters immediately after clutter versus 330/390 with blank history. A separate test reproduced spikes after target exit.
 
 **[EXP-021 · Adaptive firing thresholds](EXP021/README.md)** — On fresh synthetic layouts, adaptive motion LIF detected the same 2,078 targets as fixed motion LIF with 16.1% fewer false alarm frames.
