@@ -4,6 +4,8 @@
 
 [Interactive corridor replay](https://spike-motion-lab-pg.exuberantstingray64.chatgpt.site/review.html) · [Week 1 PDF](https://spike-motion-lab-pg.exuberantstingray64.chatgpt.site/Week1_TurtleBot.pdf) · [All 22 experiment notes](docs/week-1.md) · [Original simulations](https://spike-motion-lab-pg.exuberantstingray64.chatgpt.site/#exp4) · [Quick start](#quick-start)
 
+**[EXP-016 · Moving targets](EXP016/README.md)** — In 720 offline episodes, per-beam temporal detectors missed 480 of 948 sampled encounters. The clean replay examines how targets cross between rays.
+
 **[EXP-015 · Temporal proximity detection](EXP015/README.md)** — Compare four detectors on 720 synthetic episodes and replay local EXP-014 scans. Two consecutive hits yielded 135 false alarms versus 138 for LIF in 480 negative episodes.
 
 **[EXP-014 · Stationary Gazebo LiDAR probe](EXP014/README.md)** — Compare a broad panel and a narrow target at three nominal distances. Offline tests use mocked Gazebo services. Live measurements require an explicit start.
