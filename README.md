@@ -9,7 +9,11 @@ Research project by [Pushkkal Gupta](https://github.com/pushkkal0201-bit), B.Tec
 ![Gazebo](https://img.shields.io/badge/Gazebo-Simulation-E27602)
 ![Research](https://img.shields.io/badge/Research-Experimental-0F766E)
 
-[Interactive research lab](https://spike-motion-lab-pg.exuberantstingray64.chatgpt.site/) · [Evaluation dashboard](https://spike-motion-lab-pg.exuberantstingray64.chatgpt.site/evaluation.html#wake) · [Week 1 report](https://spike-motion-lab-pg.exuberantstingray64.chatgpt.site/Week1_TurtleBot.pdf) · [Quick start](#quick-start)
+[Interactive research lab](https://spike-motion-lab-pg.exuberantstingray64.chatgpt.site/) · [Evaluation dashboard](https://spike-motion-lab-pg.exuberantstingray64.chatgpt.site/review.html) · [Week 1 report](https://spike-motion-lab-pg.exuberantstingray64.chatgpt.site/Week1_TurtleBot.pdf) · [Quick start](#quick-start)
+
+## Contents
+
+[Results](#latest-benchmark-exp-029) · [Architecture](#controller-architecture) · [Experiment atlas](#experiment-atlas) · [Quick start](#quick-start) · [Final benchmark reproduction](#reproduce-the-final-wake-on-danger-benchmarks) · [Limitations](#limitations-and-next-tests)
 
 ## Research at a glance
 
@@ -66,44 +70,6 @@ flowchart TD
 
 Between thresholds the previous activation state is retained. This describes EXP-028/029, not every controller in the repository.
 
-## Recent experiments
-
-**[EXP-029 · Matched course](EXP029/README.md)** — Compares contacts, timeouts, finish times and spike counts across 180 offline runs. Gating removed 27.82% of SNN input tokens with unchanged wheel commands.
-
-**[EXP-028 · Wake on danger](EXP028/README.md)** — Tests silence in open space, reactivation and retained braking history in three scripted sequences.
-
-**[EXP-027 · Final evaluation and replay](EXP027/README.md)** — Reproduces 120 matched navigation pairs and generates a standalone interactive dashboard with detector comparisons.
-
-**[EXP-026 · Detector efficiency](EXP026/README.md)** — Compares per-scan processing times and verifies beam outputs on matched synthetic streams with optional private replay.
-
-**[EXP-025B · Yielding to a moving panel](EXP025B/README.md)** — A Gazebo-only trial combines raw-range braking and neural confirmation before a short right turn and exit. Includes offline tests and local trajectory export.
-
-**[EXP-025 · Moving target observation](EXP025/README.md)** — Stage one compares LiDAR detector timing as a temporary target passes a stationary Burger. Offline tests cover synthetic crossings and mocked cleanup.
-
-**[EXP-024 · Stationary Gazebo observation](EXP024/README.md)** — Read-only LiDAR probe and EXP-014 recording replay. On 216 fresh synthetic episodes the corrected detector caught 236/350 sampled targets with 949 false frames versus 1,144 for fixed LIF.
-
-**[EXP-023 · Recovering approaches after clutter](EXP023/README.md)** — The combined correction recovered 33 of 34 lost detections after immediate clutter and reduced false frames by 11.8% versus fixed LIF on the EXP-021 replay.
-
-**[EXP-022 · Clutter history and missed approaches](EXP022/README.md)** — Adaptive LIF detected 307/390 sampled encounters immediately after clutter versus 330/390 with blank history. A separate test reproduced spikes after target exit.
-
-**[EXP-021 · Adaptive firing thresholds](EXP021/README.md)** — On fresh synthetic layouts, adaptive motion LIF detected the same 2,078 targets as fixed motion LIF with 16.1% fewer false alarm frames.
-
-**[EXP-020 · Moving targets in clutter](EXP020/README.md)** — Across 1,728 synthetic episodes, motion LIF detected 2,066/2,808 sampled targets versus 2,070 for motion pair, with 470 fewer false alarm frames.
-
-**[EXP-019 · Motion across LiDAR beams](EXP019/README.md)** — On 4 mm crossings, motion-aware LIF detected 215/324 against 72/324 for connected LIF and 216/324 for a conventional motion window. The motion-aware LIF recorded fewer false frames than the conventional window.
-
-**[EXP-018 · Thin moving obstacles](EXP018/README.md)** — For 4 mm disks, connected LIF detected 273/612 sampled encounters versus 266/612 with a conventional two-scan fallback, with 39 additional false alarm frames.
-
-**[EXP-017 · Neighbouring LiDAR beams](EXP017/README.md)** — A four-of-seven spatial rule detected 917/948 sampled encounters in the EXP-016 replay, including 269/300 single-scan encounters. Connected LIF matched detection with more false alarm frames.
-
-**[EXP-016 · Moving targets](EXP016/README.md)** — In 720 offline episodes, per-beam temporal detectors missed 480 of 948 sampled encounters. The clean replay examines how targets cross between rays.
-
-**[EXP-015 · Temporal proximity detection](EXP015/README.md)** — Compare four detectors on 720 synthetic episodes and replay local EXP-014 scans. Two consecutive hits yielded 135 false alarms versus 138 for LIF in 480 negative episodes.
-
-**[EXP-014 · Stationary Gazebo LiDAR probe](EXP014/README.md)** — Compare a broad panel and a narrow target at three nominal distances. Offline tests use mocked Gazebo services. Live measurements require an explicit start.
-
-**[EXP-013 · Corridor stop audit](EXP013/README.md)** — A single beam crossed the threshold in 29 of 33 proximity stops. The audit reproduces all 124 hybrid runs and tests 3,300 new scans at frozen poses. The stop policy is unchanged.
-
 ## Latest benchmark: EXP-029
 
 The matched-course experiment compares three controllers over 60 shared starting-pose/noise combinations (180 runs total).
@@ -119,6 +85,16 @@ The time comparison uses only the 27 cases completed by all three controllers. G
 The simple threshold baseline lacks the SNN's memory and smoothing, so the completion difference cannot be attributed to spike timing alone. The experiment is offline and uses a single room; physical safety and generalization remain unverified.
 
 [Protocol and reproduction](EXP029/README.md) · [Reference summary](EXP029/reference/summary.csv)
+
+### Input activity in the matched course
+
+```text
+Ungated SNN   102,435 | #################### |
+Gated SNN      73,941 | ##############      |
+Avoided        28,494   (27.82%)
+```
+
+Both SNN variants produced 5,605 motor spikes. The bars represent input tokens, not power or runtime.
 
 ## Week 1 findings
 
@@ -162,41 +138,72 @@ cd EXP012 && python3 -m unittest discover -v && python3 noise012.py && python3 v
 
 Expect nine tests and verification of 496 trials, 124 paired cases, 36 summary rows and 40 earlier baselines. [Inspect the protocol](EXP012/README.md) or [audit EXP-011 stops](EXP011/reference/stops.csv).
 
-## Experiment index
+## Experiment atlas
 
-**[EXP-012 · Noisy corridor steering](EXP012/README.md)** — A leaky spiking correction gained one finish in 84 fresh cases. It matched baseline completion at 3 and 4 cm noise.
+All numbered experiments and intermediate variants, grouped by research theme. Expand a group to explore its protocols and evidence.
 
-**[EXP-011 · Multi-obstacle benchmark](EXP011/README.md)** — Raw and hybrid steering finished the same 112 of 120 paired offline cases. Replay isolates noisy corridor stops.
+<details>
+<summary><strong>Foundations and recovery · 6 studies</strong></summary>
 
-**[EXP-010C · Dynamic Gazebo trial](EXP010C/README.md)** — Check a mirrored far-flank scene, then explicitly start one bounded drive with the EXP-009 planner and an odometry replay.
+- [EXP-001 · LIF neuron](EXP001/README.md) — Analytical and numerical firing-rate validation.
+- [EXP-002 · Robot simulator](EXP002/README.md) — Differential-drive geometry and sensing.
+- [EXP-003 · Encoding](EXP003/README.md) — Rate, latency and population codes.
+- [EXP-004 · Steering](EXP004/README.md) — Original six-start comparison.
+- [EXP-004B · Recovery](EXP004/RECOVERY.md) — Stop-and-pivot intervention.
+- **[EXP-005 · Randomized benchmark](EXP005/README.md)** — Across 120 matched starts, the rule controller made contact 10 times. Both SNN variants made contact once, in the same trial. [Inspect all 360 runs](EXP005/reference/trials.csv).
 
-**[EXP-010B · Stationary Gazebo preview](EXP010B/README.md)** — Compare fixed and adaptive steering on the same live scans and replay the EXP-009 planner in stationary scan pairs.
+</details>
 
-**[EXP-010A · Generalization and stop diagnostics](EXP010A/README.md)** — Unchanged dynamic and same-side policies each finished 185/192 new offline cases versus 168 for the path gate. [Inspect the seven stops](EXP010A/reference/stops.csv)
+<details>
+<summary><strong>Navigation and sensor integration · 13 studies</strong></summary>
 
-**[EXP-009 · Dynamic steering](EXP009/README.md)** — Dynamic steering finished 163/180 fresh offline cases versus 137/180 for the EXP-008 path gate. Five previously successful corridor cases regressed. [Grouped results](EXP009/reference/summary.csv)
+- **[EXP-006B · Stationary sensor check](EXP006B/README.md)** — Preview steering on live Gazebo scans without publishing velocity commands.
+- **[EXP-006C · Gazebo Trial 3](EXP006C/TRIAL3.md)** — A simulated TurtleBot3 Burger turned left and passed one box in 20.4 seconds of simulation time. The SNN selected the direction and an odometry-based controller executed the manoeuvre. [Trajectory CSV](EXP006C/reference/trial3.csv)
+- **[EXP-006D · Two-box comparison](EXP006D/README.md)** — In 120 matched offline cases, the SNN and a rule operating on the same latency codes made identical initial turns. The raw-distance rule finished 101 cases and both encoded approaches finished 80. [See the grouped results](EXP006D/reference/summary.csv)
+- **[EXP-006E · Adaptive latency encoding](EXP006E/README.md)** — Full-range linear and adaptive codes both finished 101/120 paired offline cases. The original fixed code finished 80/120. [Compare reconstruction errors](EXP006E/reference/noise.csv)
+- **[EXP-006F · Angular coverage](EXP006F/README.md)** — Seven sectors were the smallest tested set to finish all 120 original and 120 new offline cases. [Compare first-turn event counts and finishes](EXP006F/reference/summary.csv)
+- **[EXP-006G · Stationary Gazebo sweep](EXP006G/README.md)** — Compare three and seven sectors on 20 live scans at each of six obstacle angles. The script moves only the simulated side box.
+- **[EXP-006H · Closed-loop Gazebo trial](EXP006H/README.md)** — Compare three- and seven-sector steering with odometry feedback, local trajectory logs and browser replay. Live trials require explicit start.
+- **[EXP-007 · Selective sensory activation](EXP007/README.md)** — On 120 paired offline layouts, the selective controller matched all seven-sector velocity commands with 26.28% fewer input events. [Results by angle](EXP007/reference/summary.csv)
+- **[EXP-008 · Multi-obstacle robustness](EXP008/README.md)** — Across 180 held-out offline cases the path gate finished 114 versus 108 for EXP-007 selective activation. All six additional finishes came from one mirrored geometry at three noise levels. [Grouped results](EXP008/reference/summary.csv)
+- **[EXP-009 · Dynamic steering](EXP009/README.md)** — Dynamic steering finished 163/180 fresh offline cases versus 137/180 for the EXP-008 path gate. Five previously successful corridor cases regressed. [Grouped results](EXP009/reference/summary.csv)
+- **[EXP-010A · Generalization and stop diagnostics](EXP010A/README.md)** — Unchanged dynamic and same-side policies each finished 185/192 new offline cases versus 168 for the path gate. [Inspect the seven stops](EXP010A/reference/stops.csv)
+- **[EXP-010B · Stationary Gazebo preview](EXP010B/README.md)** — Compare fixed and adaptive steering on the same live scans and replay the EXP-009 planner in stationary scan pairs.
+- **[EXP-010C · Dynamic Gazebo trial](EXP010C/README.md)** — Check a mirrored far-flank scene, then explicitly start one bounded drive with the EXP-009 planner and an odometry replay.
 
-**[EXP-008 · Multi-obstacle robustness](EXP008/README.md)** — Across 180 held-out offline cases the path gate finished 114 versus 108 for EXP-007 selective activation. All six additional finishes came from one mirrored geometry at three noise levels. [Grouped results](EXP008/reference/summary.csv)
+</details>
 
-**[EXP-007 · Selective sensory activation](EXP007/README.md)** — On 120 paired offline layouts, the selective controller matched all seven-sector velocity commands with 26.28% fewer input events. [Results by angle](EXP007/reference/summary.csv)
+<details>
+<summary><strong>Failure diagnosis and motion perception · 10 studies</strong></summary>
 
-**[EXP-006H · Closed-loop Gazebo trial](EXP006H/README.md)** — Compare three- and seven-sector steering with odometry feedback, local trajectory logs and browser replay. Live trials require explicit start.
+- **[EXP-011 · Multi-obstacle benchmark](EXP011/README.md)** — Raw and hybrid steering finished the same 112 of 120 paired offline cases. Replay isolates noisy corridor stops.
+- **[EXP-012 · Noisy corridor steering](EXP012/README.md)** — A leaky spiking correction gained one finish in 84 fresh cases. It matched baseline completion at 3 and 4 cm noise.
+- **[EXP-013 · Corridor stop audit](EXP013/README.md)** — A single beam crossed the threshold in 29 of 33 proximity stops. The audit reproduces all 124 hybrid runs and tests 3,300 new scans at frozen poses. The stop policy is unchanged.
+- **[EXP-014 · Stationary Gazebo LiDAR probe](EXP014/README.md)** — Compare a broad panel and a narrow target at three nominal distances. Offline tests use mocked Gazebo services. Live measurements require an explicit start.
+- **[EXP-015 · Temporal proximity detection](EXP015/README.md)** — Compare four detectors on 720 synthetic episodes and replay local EXP-014 scans. Two consecutive hits yielded 135 false alarms versus 138 for LIF in 480 negative episodes.
+- **[EXP-016 · Moving targets](EXP016/README.md)** — In 720 offline episodes, per-beam temporal detectors missed 480 of 948 sampled encounters. The clean replay examines how targets cross between rays.
+- **[EXP-017 · Neighbouring LiDAR beams](EXP017/README.md)** — A four-of-seven spatial rule detected 917/948 sampled encounters in the EXP-016 replay, including 269/300 single-scan encounters. Connected LIF matched detection with more false alarm frames.
+- **[EXP-018 · Thin moving obstacles](EXP018/README.md)** — For 4 mm disks, connected LIF detected 273/612 sampled encounters versus 266/612 with a conventional two-scan fallback, with 39 additional false alarm frames.
+- **[EXP-019 · Motion across LiDAR beams](EXP019/README.md)** — On 4 mm crossings, motion-aware LIF detected 215/324 against 72/324 for connected LIF and 216/324 for a conventional motion window. The motion-aware LIF recorded fewer false frames than the conventional window.
+- **[EXP-020 · Moving targets in clutter](EXP020/README.md)** — Across 1,728 synthetic episodes, motion LIF detected 2,066/2,808 sampled targets versus 2,070 for motion pair, with 470 fewer false alarm frames.
 
-**[EXP-006G · Stationary Gazebo sweep](EXP006G/README.md)** — Compare three and seven sectors on 20 live scans at each of six obstacle angles. The script moves only the simulated side box.
+</details>
 
-**[EXP-006F · Angular coverage](EXP006F/README.md)** — Seven sectors were the smallest tested set to finish all 120 original and 120 new offline cases. [Compare first-turn event counts and finishes](EXP006F/reference/summary.csv)
+<details>
+<summary><strong>Adaptive perception and final evaluation · 10 studies</strong></summary>
 
-**[EXP-006E · Adaptive latency encoding](EXP006E/README.md)** — Full-range linear and adaptive codes both finished 101/120 paired offline cases. The original fixed code finished 80/120. [Compare reconstruction errors](EXP006E/reference/noise.csv)
+- **[EXP-021 · Adaptive firing thresholds](EXP021/README.md)** — On fresh synthetic layouts, adaptive motion LIF detected the same 2,078 targets as fixed motion LIF with 16.1% fewer false alarm frames.
+- **[EXP-022 · Clutter history and missed approaches](EXP022/README.md)** — Adaptive LIF detected 307/390 sampled encounters immediately after clutter versus 330/390 with blank history. A separate test reproduced spikes after target exit.
+- **[EXP-023 · Recovering approaches after clutter](EXP023/README.md)** — The combined correction recovered 33 of 34 lost detections after immediate clutter and reduced false frames by 11.8% versus fixed LIF on the EXP-021 replay.
+- **[EXP-024 · Stationary Gazebo observation](EXP024/README.md)** — Read-only LiDAR probe and EXP-014 recording replay. On 216 fresh synthetic episodes the corrected detector caught 236/350 sampled targets with 949 false frames versus 1,144 for fixed LIF.
+- **[EXP-025 · Moving target observation](EXP025/README.md)** — Stage one compares LiDAR detector timing as a temporary target passes a stationary Burger. Offline tests cover synthetic crossings and mocked cleanup.
+- **[EXP-025B · Yielding to a moving panel](EXP025B/README.md)** — A Gazebo-only trial combines raw-range braking and neural confirmation before a short right turn and exit. Includes offline tests and local trajectory export.
+- **[EXP-026 · Detector efficiency](EXP026/README.md)** — Compares per-scan processing times and verifies beam outputs on matched synthetic streams with optional private replay.
+- **[EXP-027 · Final evaluation and replay](EXP027/README.md)** — Reproduces 120 matched navigation pairs and generates a standalone interactive dashboard with detector comparisons.
+- **[EXP-028 · Wake on danger](EXP028/README.md)** — Tests silence in open space, reactivation and retained braking history in three scripted sequences.
+- **[EXP-029 · Matched course](EXP029/README.md)** — Compares contacts, timeouts, finish times and spike counts across 180 offline runs. Gating removed 27.82% of SNN input tokens with unchanged wheel commands.
 
-**[EXP-006D · Two-box comparison](EXP006D/README.md)** — In 120 matched offline cases, the SNN and a rule operating on the same latency codes made identical initial turns. The raw-distance rule finished 101 cases and both encoded approaches finished 80. [See the grouped results](EXP006D/reference/summary.csv)
-
-**[EXP-006B · Stationary sensor check](EXP006B/README.md)** — Preview steering on live Gazebo scans without publishing velocity commands.
-
-**[EXP-006C · Gazebo Trial 3](EXP006C/TRIAL3.md)** — A simulated TurtleBot3 Burger turned left and passed one box in 20.4 seconds of simulation time. The SNN selected the direction and an odometry-based controller executed the manoeuvre. [Trajectory CSV](EXP006C/reference/trial3.csv)
-
-**[EXP-005 · Randomized benchmark](EXP005/README.md)** — Across 120 matched starts, the rule controller made contact 10 times. Both SNN variants made contact once, in the same trial. [Inspect all 360 runs](EXP005/reference/trials.csv).
-
-> **EXP-004 · Original benchmark.** The spiking controller avoided contact in **5 of 6** starting poses. The rule-based controller cleared **4 of 6**. Both hit the obstacle when starting just **5 cm** away.
+</details>
 
 ## Close-range recovery
 
