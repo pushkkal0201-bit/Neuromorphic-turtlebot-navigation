@@ -1,0 +1,13 @@
+case,method,scored_scans,alarm_frames,beam_events
+clear,raw,95,0,0
+clear,pair,95,0,0
+clear,approach,95,0,0
+thin,raw,95,72,72
+thin,pair,95,68,68
+thin,approach,95,36,36
+panel,raw,95,72,864
+panel,pair,95,72,864
+panel,approach,95,72,864
+clutter,raw,95,95,1595
+clutter,pair,95,95,1156
+clutter,approach,95,94,846
