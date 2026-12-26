@@ -4,6 +4,8 @@
 
 [Interactive corridor replay](https://spike-motion-lab-pg.exuberantstingray64.chatgpt.site/review.html) · [Week 1 PDF](https://spike-motion-lab-pg.exuberantstingray64.chatgpt.site/Week1_TurtleBot.pdf) · [All 22 experiment notes](docs/week-1.md) · [Original simulations](https://spike-motion-lab-pg.exuberantstingray64.chatgpt.site/#exp4) · [Quick start](#quick-start)
 
+**[EXP-014 · Stationary Gazebo LiDAR probe](EXP014/README.md)** — Compare a broad panel and a narrow target at three nominal distances. Offline tests use mocked Gazebo services. Live measurements require an explicit start.
+
 **[EXP-013 · Corridor stop audit](EXP013/README.md)** — A single beam crossed the threshold in 29 of 33 proximity stops. The audit reproduces all 124 hybrid runs and tests 3,300 new scans at frozen poses. The stop policy is unchanged.
 
 ## Week 1 findings
