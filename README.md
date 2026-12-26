@@ -4,6 +4,8 @@
 
 [Interactive corridor replay](https://spike-motion-lab-pg.exuberantstingray64.chatgpt.site/review.html) · [Week 1 PDF](https://spike-motion-lab-pg.exuberantstingray64.chatgpt.site/Week1_TurtleBot.pdf) · [All 22 experiment notes](docs/week-1.md) · [Original simulations](https://spike-motion-lab-pg.exuberantstingray64.chatgpt.site/#exp4) · [Quick start](#quick-start)
 
+**[EXP-018 · Thin moving obstacles](EXP018/README.md)** — For 4 mm disks, connected LIF detected 273/612 sampled encounters versus 266/612 with a conventional two-scan fallback, with 39 additional false alarm frames.
+
 **[EXP-017 · Neighbouring LiDAR beams](EXP017/README.md)** — A four-of-seven spatial rule detected 917/948 sampled encounters in the EXP-016 replay, including 269/300 single-scan encounters. Connected LIF matched detection with more false alarm frames.
 
 **[EXP-016 · Moving targets](EXP016/README.md)** — In 720 offline episodes, per-beam temporal detectors missed 480 of 948 sampled encounters. The clean replay examines how targets cross between rays.
