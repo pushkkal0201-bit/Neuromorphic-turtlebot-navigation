@@ -1,8 +1,72 @@
 # Neuromorphic TurtleBot Navigation
 
-**How much does spike timing contribute to obstacle avoidance?** This project tests a hybrid controller in a Python simulator and in Gazebo with a simulated TurtleBot3 Burger. A spiking neural network (SNN) contributes steering decisions. A geometric planner selects headings, and separate checks can stop the robot.
+**Event-driven perception, hybrid obstacle avoidance and state-preserving wake-on-danger control**
 
-[Interactive corridor replay](https://spike-motion-lab-pg.exuberantstingray64.chatgpt.site/review.html) · [Week 1 PDF](https://spike-motion-lab-pg.exuberantstingray64.chatgpt.site/Week1_TurtleBot.pdf) · [All 22 experiment notes](docs/week-1.md) · [Original simulations](https://spike-motion-lab-pg.exuberantstingray64.chatgpt.site/#exp4) · [Quick start](#quick-start)
+Research project by [Pushkkal Gupta](https://github.com/pushkkal0201-bit), B.Tech Artificial Intelligence, University of Lucknow, under research mentorship at IIT Delhi.
+
+![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12-3776AB?logo=python&logoColor=white)
+![ROS 2](https://img.shields.io/badge/ROS%202-Jazzy-22314E?logo=ros)
+![Gazebo](https://img.shields.io/badge/Gazebo-Simulation-E27602)
+![Research](https://img.shields.io/badge/Research-Experimental-0F766E)
+
+[Interactive research lab](https://spike-motion-lab-pg.exuberantstingray64.chatgpt.site/) · [Evaluation dashboard](https://spike-motion-lab-pg.exuberantstingray64.chatgpt.site/evaluation.html#wake) · [Week 1 report](https://spike-motion-lab-pg.exuberantstingray64.chatgpt.site/Week1_TurtleBot.pdf) · [Quick start](#quick-start)
+
+## Research at a glance
+
+| 29 numbered experiment series | 38 experiment directories | 235 audit evidence entries |
+|:---:|:---:|:---:|
+| LIF modelling to closed-loop navigation | Includes intermediate variants | Prior read-only audit inventory |
+
+**Research question:** Can spike timing and selective neural activation contribute to obstacle avoidance without sacrificing navigation performance?
+
+This project investigates a hybrid controller in a Python simulator and Gazebo with a simulated TurtleBot3 Burger. Spiking components contribute steering and perception; geometric planning and separate raw-range stop checks remain important conventional components.
+
+| Selected result | Evidence | Interpretation |
+|---|---|---|
+| **27.82% fewer input tokens** | [EXP-029](EXP029/reference/summary.csv) | Same documented wheel commands in 60 gated/ungated pairs |
+| **80% fewer input tokens** | [EXP-028](EXP028/reference/summary.csv) | Scripted sequences, deliberately 80% clear frames |
+| **33/34 lost detections recovered** | [EXP-023](EXP023/README.md) | Correction of clutter-history suppression on regression cases |
+| **112/120 finishes for both controllers** | [EXP-011](EXP011/reference/trials.csv) | No finish-rate advantage with a shared planner |
+| **10 to 1 sampled contacts** | [EXP-005](EXP005/reference/summary.csv) | Exploratory matched layouts; controllers differ architecturally |
+
+> **Evidence boundary:** Event counts are not electrical energy measurements. Offline sampled contact outcomes do not establish physical safety. The research is experimental, not a validated autonomous navigation product.
+
+## Research roadmap and workplan alignment
+
+| Mentor workplan theme | Implementation evidence | Remaining validation |
+|---|---|---|
+| LIF neuron and 2D robot | EXP-001–002 | Independent reproduction |
+| Spike encoding and steering | EXP-003–005 | Matched-memory conventional baseline |
+| ROS 2 / Gazebo integration | EXP-006B–H, 010B–C, 024–025B | Broader live trials and archived recordings |
+| Comparative evaluation and demo | EXP-011, 026–029 | Unseen environments, final mentor review |
+| Suggested extension: wake-on-danger | EXP-007, 028–029 | Hardware power profiling |
+
+## Research progression
+
+```mermaid
+flowchart LR
+ A["001–003<br/>Foundations"] --> B["004–010<br/>Navigation"]
+ B --> C["011–015<br/>Failure diagnosis"]
+ C --> D["016–020<br/>Motion perception"]
+ D --> E["021–025B<br/>Adaptive recovery"]
+ E --> F["026–029<br/>Efficiency and evaluation"]
+```
+
+## Wake-on-danger mechanism
+
+```mermaid
+flowchart TD
+ A["Range readings every 20 ms"] --> B{"Hysteresis gate"}
+ B -->|"Wake at 1.20 m or nearer"| C["Encode and process neural events"]
+ B -->|"Sleep at 1.35 m or farther"| D["Skip encoding; preserve passive leak and brake history"]
+ C --> E["Wheel commands"]
+ D --> E
+ E --> A
+```
+
+Between thresholds the previous activation state is retained. This describes EXP-028/029, not every controller in the repository.
+
+## Recent experiments
 
 **[EXP-029 · Matched course](EXP029/README.md)** — Compares contacts, timeouts, finish times and spike counts across 180 offline runs. Gating removed 27.82% of SNN input tokens with unchanged wheel commands.
 
@@ -336,11 +400,31 @@ Run EXP-002 without `--save-only` to open the interactive motion replay.
 
 </details>
 
-## Next tests
+## Reproduce the final wake-on-danger benchmarks
 
-- Separate low single-beam readings from sustained proximity events in recorded corridor runs. Retain the raw stop check.
-- Repeat mirrored Gazebo drives over varied starts with contact logging.
-- Report power only after measuring energy on a defined hardware platform.
+From the repository root with the Python environment active:
+
+```bash
+cd EXP028
+python3 -m unittest discover -v
+python3 wake028.py
+cd ../EXP029
+python3 -m unittest discover -v
+python3 course029.py
+```
+
+Compare generated summaries against the committed reference CSVs. These are offline experiments and do not publish ROS velocity commands. Local outputs may be replaced; preserve previous results first.
+
+## Limitations and next tests
+
+- Freeze controllers and test unseen rooms and noisy corridors; retain timeouts in the analysis.
+- Match conventional steering memory and smoothing before attributing gains to spikes.
+- Preserve immediate raw braking while investigating thin-target misses and clutter-induced suppression.
+- Archive live Gazebo scans, trajectories and contact evidence; distinguish range proxies from body clearance.
+- Measure CPU time, memory and electrical energy separately on defined hardware.
+- Conduct a literature review before asserting publication-level novelty.
+
+The research logbook reports 343 passing experiment tests; the prior repository audit inventoried 343 test methods but did not independently execute them. The logbook also reports a 1.94 ms median combined-detector runtime on a Ryzen 5 3450U; raw timing records are not committed. These are reported local results, not independently reproduced measurements.
 
 ## Research record
 
