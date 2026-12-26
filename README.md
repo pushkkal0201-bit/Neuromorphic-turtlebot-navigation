@@ -14,6 +14,8 @@
 
 Can a robot use the timing of spikes to turn away from obstacles before it runs out of room? This Python simulator connects three range measurements to a pair of leaky integrate-and-fire (LIF) neurons. Each neuron controls braking on one wheel.
 
+**[EXP-010B · Stationary Gazebo preview](EXP010B/README.md)** — Compare fixed and adaptive steering on the same live scans and replay the EXP-009 planner in stationary scan pairs.
+
 **[EXP-010A · Generalization and stop diagnostics](EXP010A/README.md)** — Unchanged dynamic and same-side policies each finished 185/192 new offline cases versus 168 for the path gate. [Inspect the seven stops](EXP010A/reference/stops.csv)
 
 **[EXP-009 · Dynamic steering](EXP009/README.md)** — Dynamic steering finished 163/180 fresh offline cases versus 137/180 for the EXP-008 path gate. Five previously successful corridor cases regressed. [Grouped results](EXP009/reference/summary.csv)
