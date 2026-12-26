@@ -40,6 +40,22 @@
 
 **[EXP-013 · Corridor stop audit](EXP013/README.md)** — A single beam crossed the threshold in 29 of 33 proximity stops. The audit reproduces all 124 hybrid runs and tests 3,300 new scans at frozen poses. The stop policy is unchanged.
 
+## Latest benchmark: EXP-029
+
+The matched-course experiment compares three controllers over 60 shared starting-pose/noise combinations (180 runs total).
+
+| Controller | Finished | Contacts | Timeouts | Mean time on shared finishes |
+|---|---:|---:|---:|---:|
+| Threshold rule | 27/60 (45%) | 0 | 33 | 11.53 s |
+| SNN | 36/60 (60%) | 0 | 24 | 8.85 s |
+| Gated SNN | 36/60 (60%) | 0 | 24 | 8.85 s |
+
+The time comparison uses only the 27 cases completed by all three controllers. Gating reduced input tokens from 102,435 to 73,941 while preserving wheel commands in all 60 matched pairs. This is a reduction in encoded events, not measured energy consumption.
+
+The simple threshold baseline lacks the SNN's memory and smoothing, so the completion difference cannot be attributed to spike timing alone. The experiment is offline and uses a single room; physical safety and generalization remain unverified.
+
+[Protocol and reproduction](EXP029/README.md) · [Reference summary](EXP029/reference/summary.csv)
+
 ## Week 1 findings
 
 | Question | Observation | Evidence |
