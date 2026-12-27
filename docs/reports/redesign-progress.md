@@ -2,7 +2,7 @@
 
 Base 21fee112d4f858f1cd9aae4c25dff69f3c5f8e15 · review branch only. Merge and deployment unapproved.
 
-Current phase 5. Next action — offline checks → QA → handoff. Open issues include legacy media coverage, external links and missing original E identifiers. Latest SHA is the branch tip.
+Current phase 6. Next action — QA → handoff. Open issues include legacy media coverage, external links and missing original E identifiers. Latest SHA is the branch tip.
 
 ### 0 · docs(audit): reconcile experiment inventory and offline baseline
 
@@ -49,3 +49,11 @@ e05eef2b3f00c168ae8d84220e45146e386c683b
 Partial reconciliation. E001–E235 source export and exact week assignments missing. Direct evidence links supplied.
 
 Files plus this checkpoint — CITATION.cff, docs/workplan.md, docs/roadmap.md, docs/results.md, docs/limitations.md, docs/evidence-registry.md, docs/methodology.md, docs/research-overview.md, docs/related-work.md
+
+c436a76aa5a8611c393be461a6e64dfef629caf8
+
+### 6 · ci(repro): add non-destructive test runner, guides, and offline workflow
+
+343/343 offline tests passed again. EXP028 and EXP029 matched reference summaries. Remote workflow not executed. QA report link pending.
+
+Files plus this checkpoint — requirements.txt, CONTRIBUTING.md, CHANGELOG.md, tools/verify_documentation.py, tools/offline.py, docs/reproducibility.md, .github/workflows/research-offline.yml
