@@ -18,9 +18,9 @@
 
 ## Open acceptance items
 
-E001–E235 mapping and exact weekly schedule remain unverified. Request the original registry and schedule before assigning IDs. File-level access did not establish an exhaustive remote tree inventory. Review legacy external links and unindexed media separately. Some requested secondary plots, including voltage traces, lack a verified time series in the scoped chart inputs. No raw signal was reconstructed.
+The [tentative weekly plan](../workplan.md) has since been reconciled. E001–E235 mapping remains unverified. File-level access did not establish an exhaustive remote tree inventory. Review legacy external links and unindexed media separately. Some requested secondary plots, including voltage traces, lack a verified time series in the scoped chart inputs. No raw signal was reconstructed.
 
-GitHub theme rendering, Mermaid rendering, reduced-motion behaviour, external links, CFF schema validation and hosted Actions are unverified. Inspect both themes and run the workflow before acceptance. The branch is for review. Any unexpected experimental change blocks merge.
+The [original hosted checks](https://github.com/pushkkal0201-bit/Neuromorphic-turtlebot-navigation/actions/runs/52103199035) passed. GitHub theme and Mermaid rendering, reduced motion, external links and CFF schema validation remain unverified. Any unexpected experimental change blocks merge.
 
 ## Suggested repository settings
 

@@ -1,5 +1,17 @@
 # Experiment atlas
 
+Quick access to 38 directories and the embedded recovery study. [Follow the four-week teaching sequence](workplan.md) or jump directly to a protocol.
+
+[001](../EXP001/README.md) · [002](../EXP002/README.md) · [003](../EXP003/README.md) · [004](../EXP004/README.md) · [004B](../EXP004/RECOVERY.md) · [005](../EXP005/README.md) · [006B](../EXP006B/README.md) · [006C](../EXP006C/README.md)
+
+[006D](../EXP006D/README.md) · [006E](../EXP006E/README.md) · [006F](../EXP006F/README.md) · [006G](../EXP006G/README.md) · [006H](../EXP006H/README.md) · [007](../EXP007/README.md) · [008](../EXP008/README.md) · [009](../EXP009/README.md)
+
+[010A](../EXP010A/README.md) · [010B](../EXP010B/README.md) · [010C](../EXP010C/README.md) · [011](../EXP011/README.md) · [012](../EXP012/README.md) · [013](../EXP013/README.md) · [014](../EXP014/README.md) · [015](../EXP015/README.md)
+
+[016](../EXP016/README.md) · [017](../EXP017/README.md) · [018](../EXP018/README.md) · [019](../EXP019/README.md) · [020](../EXP020/README.md) · [021](../EXP021/README.md) · [022](../EXP022/README.md) · [023](../EXP023/README.md)
+
+[024](../EXP024/README.md) · [025](../EXP025/README.md) · [025B](../EXP025B/README.md) · [026](../EXP026/README.md) · [027](../EXP027/README.md) · [028](../EXP028/README.md) · [029](../EXP029/README.md)
+
 Questions are retrospective hypotheses. Each protocol supplies its setup, variants, metrics and scenario. Commands below run offline tests from the root. Live runs need the protocol-specific setup. E numbers unavailable throughout.
 
 ## I · Foundations
