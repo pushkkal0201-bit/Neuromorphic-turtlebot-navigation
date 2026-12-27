@@ -1,6 +1,6 @@
 # Experiment atlas
 
-Quick access to 38 directories and the embedded recovery study. [Follow the four-week teaching sequence](workplan.md) or jump directly to a protocol.
+Quick access to 39 directories and the embedded recovery study. [Follow the four-week teaching sequence](workplan.md) or jump directly to a protocol.
 
 [001](../EXP001/README.md) · [002](../EXP002/README.md) · [003](../EXP003/README.md) · [004](../EXP004/README.md) · [004B](../EXP004/RECOVERY.md) · [005](../EXP005/README.md) · [006B](../EXP006B/README.md) · [006C](../EXP006C/README.md)
 
@@ -10,7 +10,7 @@ Quick access to 38 directories and the embedded recovery study. [Follow the four
 
 [016](../EXP016/README.md) · [017](../EXP017/README.md) · [018](../EXP018/README.md) · [019](../EXP019/README.md) · [020](../EXP020/README.md) · [021](../EXP021/README.md) · [022](../EXP022/README.md) · [023](../EXP023/README.md)
 
-[024](../EXP024/README.md) · [025](../EXP025/README.md) · [025B](../EXP025B/README.md) · [026](../EXP026/README.md) · [027](../EXP027/README.md) · [028](../EXP028/README.md) · [029](../EXP029/README.md)
+[024](../EXP024/README.md) · [025](../EXP025/README.md) · [025B](../EXP025B/README.md) · [026](../EXP026/README.md) · [027](../EXP027/README.md) · [028](../EXP028/README.md) · [029](../EXP029/README.md) · [030](../EXP030/README.md)
 
 Questions are retrospective hypotheses. Each protocol supplies its setup, variants, metrics and scenario. Commands below run offline tests from the root. Live runs need the protocol-specific setup. E numbers unavailable throughout.
 
@@ -335,3 +335,13 @@ Pair ran faster than approach on the recorded laptop benchmark. Host timing is n
 [029](../EXP029/README.md) · [course029.py](../EXP029/course029.py) · [summary.csv](../EXP029/reference/summary.csv) · [test_course029.py](../EXP029/test_course029.py) · [029-finish.svg](../assets/figures/029-finish.svg) · [029-inputs.svg](../assets/figures/029-inputs.svg) · [029-motor.svg](../assets/figures/029-motor.svg) · [029-timeout.svg](../assets/figures/029-timeout.svg)
 
 `(cd EXP029 && python3 -m unittest discover -v)`
+
+## VIII · Continuous controller transfer
+
+### EXP-030 · Can the original wheel decoder steer throughout the Gazebo pass?
+
+[Protocol](../EXP030/README.md) · [Adapter](../EXP030/continuous030.py) · [Replay audit](../EXP030/verify030.py) · [Tests](../EXP030/test_continuous030.py)
+
+Compare mirrored two-box layouts with the same stateful neural controller. Log bounded commands and stops. Mocked tests cover the adapter. Live completion and physical contact remain unverified.
+
+`(cd EXP030 && python3 -m unittest discover -v)`

@@ -30,7 +30,7 @@ For a close obstacle on the left, the right motor neuron receives a braking inpu
 
 The simulated LiDAR supplies ranges on `/scan`. In EXP006C the initial neural choice selects a turn. Odometry closes the rotation loop. A fixed pass command then takes over, subject to range and timing checks. The motor interface publishes velocity via `/cmd_vel`. Later neural proposals in that trial do not steer the pass.
 
-**Show** the [trajectory](../EXP006C/reference/trial3.csv) and explain why a scan timeout should interrupt a run. The [crossing study](../EXP025B/README.md) adds a separate interlock. Its reported finish followed two interrupted trials. The repository documents hybrid simulation evidence. Continuous deployment of the unchanged EXP004 wheel decoder in Gazebo remains unverified.
+**Show** the [trajectory](../EXP006C/reference/trial3.csv) and explain why a scan timeout should interrupt a run. The [crossing study](../EXP025B/README.md) adds a separate interlock. Its reported finish followed two interrupted trials. The repository documents hybrid simulation evidence. [EXP030](../EXP030/README.md) connects the EXP004 wheel decoder throughout a bounded pass. Live validation remains pending.
 
 ## Week 4 · Compare controllers fairly
 

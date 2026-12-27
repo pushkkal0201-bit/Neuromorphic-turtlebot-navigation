@@ -69,6 +69,7 @@ Compare output with the linked summary. Offline tests require no running robot. 
 | Moving and thin obstacles | 016–020 |
 | Clutter, adaptation and crossings | 021–025, 025B |
 | Timing, replay and wake gating | 026–029 |
+| Continuous neural control in Gazebo | [030 · live trial pending](EXP030/README.md) |
 
 Each EXP folder holds its protocol and code. The [atlas](docs/experiment-index.md) links variants. See [weekly notes](docs/week-1.md), [original guide](https://github.com/pushkkal0201-bit/Neuromorphic-turtlebot-navigation/blob/21fee112d4f858f1cd9aae4c25dff69f3c5f8e15/README.md), [audit](docs/reports/audit-inventory.md) and [QA](docs/reports/qa.md).
 
