@@ -1,0 +1,478 @@
+[
+  {
+    "id": "001-interval_rate_Hz",
+    "experiment": "EXP001",
+    "source": "EXP001/results/baseline.csv",
+    "commit": "21fee112d4f858f1cd9aae4c25dff69f3c5f8e15",
+    "script": "tools/generate_figures.py",
+    "parameters": {
+      "field": "interval_rate_Hz",
+      "label": "current_nA",
+      "first_column": null,
+      "noise_cm": null
+    },
+    "units": "Hz",
+    "n": "6 currents",
+    "limitations": "Aggregate counts hide individual differences.",
+    "output": "assets/figures/001-interval_rate_Hz.svg"
+  },
+  {
+    "id": "001-theory_Hz",
+    "experiment": "EXP001",
+    "source": "EXP001/results/baseline.csv",
+    "commit": "21fee112d4f858f1cd9aae4c25dff69f3c5f8e15",
+    "script": "tools/generate_figures.py",
+    "parameters": {
+      "field": "theory_Hz",
+      "label": "current_nA",
+      "first_column": null,
+      "noise_cm": null
+    },
+    "units": "Hz",
+    "n": "6 currents",
+    "limitations": "Aggregate counts hide individual differences.",
+    "output": "assets/figures/001-theory_Hz.svg"
+  },
+  {
+    "id": "003-mae_cm",
+    "experiment": "EXP003",
+    "source": "EXP003/reference/benchmark.csv",
+    "commit": "21fee112d4f858f1cd9aae4c25dff69f3c5f8e15",
+    "script": "tools/generate_figures.py",
+    "parameters": {
+      "field": "mae_cm",
+      "label": "code",
+      "first_column": null,
+      "noise_cm": null
+    },
+    "units": "cm",
+    "n": "one zero-noise row per code",
+    "limitations": "Zero noise only. Error depends on the coding window.",
+    "output": "assets/figures/003-mae_cm.svg"
+  },
+  {
+    "id": "005-contacts",
+    "experiment": "EXP005",
+    "source": "EXP005/reference/summary.csv",
+    "commit": "21fee112d4f858f1cd9aae4c25dff69f3c5f8e15",
+    "script": "tools/generate_figures.py",
+    "parameters": {
+      "field": "contacts",
+      "label": "mode",
+      "first_column": "all",
+      "noise_cm": null
+    },
+    "units": "count",
+    "n": "120 runs per policy",
+    "limitations": "Aggregate counts hide individual differences.",
+    "output": "assets/figures/005-contacts.svg"
+  },
+  {
+    "id": "007-inputs",
+    "experiment": "EXP007",
+    "source": "EXP007/reference/summary.csv",
+    "commit": "21fee112d4f858f1cd9aae4c25dff69f3c5f8e15",
+    "script": "tools/generate_figures.py",
+    "parameters": {
+      "field": "inputs",
+      "label": "mode",
+      "first_column": "all",
+      "noise_cm": null
+    },
+    "units": "count",
+    "n": "120 runs per policy",
+    "limitations": "Aggregate counts hide individual differences.",
+    "output": "assets/figures/007-inputs.svg"
+  },
+  {
+    "id": "011-finished",
+    "experiment": "EXP011",
+    "source": "EXP011/reference/summary.csv",
+    "commit": "21fee112d4f858f1cd9aae4c25dff69f3c5f8e15",
+    "script": "tools/generate_figures.py",
+    "parameters": {
+      "field": "finished",
+      "label": "mode",
+      "first_column": "all",
+      "noise_cm": "all"
+    },
+    "units": "count",
+    "n": "120 trials per policy",
+    "limitations": "Aggregate counts hide individual differences.",
+    "output": "assets/figures/011-finished.svg"
+  },
+  {
+    "id": "027-identical",
+    "experiment": "EXP027",
+    "source": "EXP027/reference/summary.csv",
+    "commit": "21fee112d4f858f1cd9aae4c25dff69f3c5f8e15",
+    "script": "tools/generate_figures.py",
+    "parameters": {
+      "field": "identical",
+      "label": "group",
+      "first_column": "all",
+      "noise_cm": null
+    },
+    "units": "count",
+    "n": "120 pairs",
+    "limitations": "Aggregate counts hide individual differences.",
+    "output": "assets/figures/027-identical.svg"
+  },
+  {
+    "id": "016-detected",
+    "experiment": "EXP016",
+    "source": "EXP016/reference/summary.csv",
+    "commit": "21fee112d4f858f1cd9aae4c25dff69f3c5f8e15",
+    "script": "tools/generate_figures.py",
+    "parameters": {
+      "field": "detected",
+      "label": "method",
+      "first_column": "all",
+      "noise_cm": null
+    },
+    "units": "count",
+    "n": "948 sampled targets",
+    "limitations": "Aggregate counts hide individual differences.",
+    "output": "assets/figures/016-detected.svg"
+  },
+  {
+    "id": "016-false_frames",
+    "experiment": "EXP016",
+    "source": "EXP016/reference/summary.csv",
+    "commit": "21fee112d4f858f1cd9aae4c25dff69f3c5f8e15",
+    "script": "tools/generate_figures.py",
+    "parameters": {
+      "field": "false_frames",
+      "label": "method",
+      "first_column": "all",
+      "noise_cm": null
+    },
+    "units": "count",
+    "n": "27450 clear frames",
+    "limitations": "Aggregate counts hide individual differences.",
+    "output": "assets/figures/016-false_frames.svg"
+  },
+  {
+    "id": "017-detected",
+    "experiment": "EXP017",
+    "source": "EXP017/reference/summary.csv",
+    "commit": "21fee112d4f858f1cd9aae4c25dff69f3c5f8e15",
+    "script": "tools/generate_figures.py",
+    "parameters": {
+      "field": "detected",
+      "label": "method",
+      "first_column": "all",
+      "noise_cm": null
+    },
+    "units": "count",
+    "n": "948 sampled targets",
+    "limitations": "Aggregate counts hide individual differences.",
+    "output": "assets/figures/017-detected.svg"
+  },
+  {
+    "id": "017-false_frames",
+    "experiment": "EXP017",
+    "source": "EXP017/reference/summary.csv",
+    "commit": "21fee112d4f858f1cd9aae4c25dff69f3c5f8e15",
+    "script": "tools/generate_figures.py",
+    "parameters": {
+      "field": "false_frames",
+      "label": "method",
+      "first_column": "all",
+      "noise_cm": null
+    },
+    "units": "count",
+    "n": "27450 clear frames",
+    "limitations": "Aggregate counts hide individual differences.",
+    "output": "assets/figures/017-false_frames.svg"
+  },
+  {
+    "id": "018-detected",
+    "experiment": "EXP018",
+    "source": "EXP018/reference/summary.csv",
+    "commit": "21fee112d4f858f1cd9aae4c25dff69f3c5f8e15",
+    "script": "tools/generate_figures.py",
+    "parameters": {
+      "field": "detected",
+      "label": "method",
+      "first_column": "all",
+      "noise_cm": null
+    },
+    "units": "count",
+    "n": "2448 sampled targets",
+    "limitations": "Aggregate counts hide individual differences.",
+    "output": "assets/figures/018-detected.svg"
+  },
+  {
+    "id": "018-false_frames",
+    "experiment": "EXP018",
+    "source": "EXP018/reference/summary.csv",
+    "commit": "21fee112d4f858f1cd9aae4c25dff69f3c5f8e15",
+    "script": "tools/generate_figures.py",
+    "parameters": {
+      "field": "false_frames",
+      "label": "method",
+      "first_column": "all",
+      "noise_cm": null
+    },
+    "units": "count",
+    "n": "83682 clear frames",
+    "limitations": "Aggregate counts hide individual differences.",
+    "output": "assets/figures/018-false_frames.svg"
+  },
+  {
+    "id": "019-detected",
+    "experiment": "EXP019",
+    "source": "EXP019/reference/summary.csv",
+    "commit": "21fee112d4f858f1cd9aae4c25dff69f3c5f8e15",
+    "script": "tools/generate_figures.py",
+    "parameters": {
+      "field": "detected",
+      "label": "method",
+      "first_column": "all",
+      "noise_cm": null
+    },
+    "units": "count",
+    "n": "2448 sampled targets",
+    "limitations": "Aggregate counts hide individual differences.",
+    "output": "assets/figures/019-detected.svg"
+  },
+  {
+    "id": "019-false_frames",
+    "experiment": "EXP019",
+    "source": "EXP019/reference/summary.csv",
+    "commit": "21fee112d4f858f1cd9aae4c25dff69f3c5f8e15",
+    "script": "tools/generate_figures.py",
+    "parameters": {
+      "field": "false_frames",
+      "label": "method",
+      "first_column": "all",
+      "noise_cm": null
+    },
+    "units": "count",
+    "n": "83682 clear frames",
+    "limitations": "Aggregate counts hide individual differences.",
+    "output": "assets/figures/019-false_frames.svg"
+  },
+  {
+    "id": "020-hits",
+    "experiment": "EXP020",
+    "source": "EXP020/reference/summary.csv",
+    "commit": "21fee112d4f858f1cd9aae4c25dff69f3c5f8e15",
+    "script": "tools/generate_figures.py",
+    "parameters": {
+      "field": "hits",
+      "label": "method",
+      "first_column": "all",
+      "noise_cm": null
+    },
+    "units": "count",
+    "n": "2808 sampled targets",
+    "limitations": "Aggregate counts hide individual differences.",
+    "output": "assets/figures/020-hits.svg"
+  },
+  {
+    "id": "020-false",
+    "experiment": "EXP020",
+    "source": "EXP020/reference/summary.csv",
+    "commit": "21fee112d4f858f1cd9aae4c25dff69f3c5f8e15",
+    "script": "tools/generate_figures.py",
+    "parameters": {
+      "field": "false",
+      "label": "method",
+      "first_column": "all",
+      "noise_cm": null
+    },
+    "units": "count",
+    "n": "47608 clear frames",
+    "limitations": "Aggregate counts hide individual differences.",
+    "output": "assets/figures/020-false.svg"
+  },
+  {
+    "id": "021-hits",
+    "experiment": "EXP021",
+    "source": "EXP021/reference/summary.csv",
+    "commit": "21fee112d4f858f1cd9aae4c25dff69f3c5f8e15",
+    "script": "tools/generate_figures.py",
+    "parameters": {
+      "field": "hits",
+      "label": "method",
+      "first_column": "all",
+      "noise_cm": null
+    },
+    "units": "count",
+    "n": "2872 sampled targets",
+    "limitations": "Aggregate counts hide individual differences.",
+    "output": "assets/figures/021-hits.svg"
+  },
+  {
+    "id": "021-false",
+    "experiment": "EXP021",
+    "source": "EXP021/reference/summary.csv",
+    "commit": "21fee112d4f858f1cd9aae4c25dff69f3c5f8e15",
+    "script": "tools/generate_figures.py",
+    "parameters": {
+      "field": "false",
+      "label": "method",
+      "first_column": "all",
+      "noise_cm": null
+    },
+    "units": "count",
+    "n": "49160 clear frames",
+    "limitations": "Aggregate counts hide individual differences.",
+    "output": "assets/figures/021-false.svg"
+  },
+  {
+    "id": "024-hits",
+    "experiment": "EXP024",
+    "source": "EXP024/reference/summary.csv",
+    "commit": "21fee112d4f858f1cd9aae4c25dff69f3c5f8e15",
+    "script": "tools/generate_figures.py",
+    "parameters": {
+      "field": "hits",
+      "label": "method",
+      "first_column": "all",
+      "noise_cm": null
+    },
+    "units": "count",
+    "n": "350 sampled targets",
+    "limitations": "Aggregate counts hide individual differences.",
+    "output": "assets/figures/024-hits.svg"
+  },
+  {
+    "id": "024-false",
+    "experiment": "EXP024",
+    "source": "EXP024/reference/summary.csv",
+    "commit": "21fee112d4f858f1cd9aae4c25dff69f3c5f8e15",
+    "script": "tools/generate_figures.py",
+    "parameters": {
+      "field": "false",
+      "label": "method",
+      "first_column": "all",
+      "noise_cm": null
+    },
+    "units": "count",
+    "n": "6006 clear frames",
+    "limitations": "Aggregate counts hide individual differences.",
+    "output": "assets/figures/024-false.svg"
+  },
+  {
+    "id": "022-lost",
+    "experiment": "EXP022",
+    "source": "EXP022/reference/summary.csv",
+    "commit": "21fee112d4f858f1cd9aae4c25dff69f3c5f8e15",
+    "script": "tools/generate_figures.py",
+    "parameters": {
+      "field": "lost",
+      "label": "history",
+      "first_column": null,
+      "noise_cm": null
+    },
+    "units": "count",
+    "n": "390 sampled approaches",
+    "limitations": "Aggregate counts hide individual differences.",
+    "output": "assets/figures/022-lost.svg"
+  },
+  {
+    "id": "023-lost_fixed",
+    "experiment": "EXP023",
+    "source": "EXP023/reference/summary.csv",
+    "commit": "21fee112d4f858f1cd9aae4c25dff69f3c5f8e15",
+    "script": "tools/generate_figures.py",
+    "parameters": {
+      "field": "lost_fixed",
+      "label": "method",
+      "first_column": "gap_0",
+      "noise_cm": null
+    },
+    "units": "count",
+    "n": "390 sampled approaches",
+    "limitations": "Aggregate counts hide individual differences.",
+    "output": "assets/figures/023-lost_fixed.svg"
+  },
+  {
+    "id": "028-gated_inputs",
+    "experiment": "EXP028",
+    "source": "EXP028/reference/summary.csv",
+    "commit": "21fee112d4f858f1cd9aae4c25dff69f3c5f8e15",
+    "script": "tools/generate_figures.py",
+    "parameters": {
+      "field": "gated_inputs",
+      "label": "phase",
+      "first_column": "front",
+      "noise_cm": null
+    },
+    "units": "count",
+    "n": "250 front frames",
+    "limitations": "Aggregate counts hide individual differences.",
+    "output": "assets/figures/028-gated_inputs.svg"
+  },
+  {
+    "id": "029-inputs",
+    "experiment": "EXP029",
+    "source": "EXP029/reference/summary.csv",
+    "commit": "21fee112d4f858f1cd9aae4c25dff69f3c5f8e15",
+    "script": "tools/generate_figures.py",
+    "parameters": {
+      "field": "inputs",
+      "label": "mode",
+      "first_column": "all",
+      "noise_cm": null
+    },
+    "units": "count",
+    "n": "60 runs per policy",
+    "limitations": "Single room. The rule has no spike encoder. Counts do not measure energy.",
+    "output": "assets/figures/029-inputs.svg"
+  },
+  {
+    "id": "029-motor",
+    "experiment": "EXP029",
+    "source": "EXP029/reference/summary.csv",
+    "commit": "21fee112d4f858f1cd9aae4c25dff69f3c5f8e15",
+    "script": "tools/generate_figures.py",
+    "parameters": {
+      "field": "motor",
+      "label": "mode",
+      "first_column": "all",
+      "noise_cm": null
+    },
+    "units": "count",
+    "n": "60 runs per policy",
+    "limitations": "Single room. The rule has no spike encoder. Counts do not measure energy.",
+    "output": "assets/figures/029-motor.svg"
+  },
+  {
+    "id": "029-finish",
+    "experiment": "EXP029",
+    "source": "EXP029/reference/summary.csv",
+    "commit": "21fee112d4f858f1cd9aae4c25dff69f3c5f8e15",
+    "script": "tools/generate_figures.py",
+    "parameters": {
+      "field": "finish",
+      "label": "mode",
+      "first_column": "all",
+      "noise_cm": null
+    },
+    "units": "count",
+    "n": "60 runs per policy",
+    "limitations": "Single room. The rule has no spike encoder. Counts do not measure energy.",
+    "output": "assets/figures/029-finish.svg"
+  },
+  {
+    "id": "029-timeout",
+    "experiment": "EXP029",
+    "source": "EXP029/reference/summary.csv",
+    "commit": "21fee112d4f858f1cd9aae4c25dff69f3c5f8e15",
+    "script": "tools/generate_figures.py",
+    "parameters": {
+      "field": "timeout",
+      "label": "mode",
+      "first_column": "all",
+      "noise_cm": null
+    },
+    "units": "count",
+    "n": "60 runs per policy",
+    "limitations": "Single room. The rule has no spike encoder. Counts do not measure energy.",
+    "output": "assets/figures/029-timeout.svg"
+  }
+]
