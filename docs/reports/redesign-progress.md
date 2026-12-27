@@ -2,7 +2,7 @@
 
 Base 21fee112d4f858f1cd9aae4c25dff69f3c5f8e15 · review branch only. Merge and deployment unapproved.
 
-Current phase 2. Next action — figures → atlas → registry → offline checks → QA → handoff. Open issues include legacy media coverage, external links and missing original E identifiers. Latest SHA is the branch tip.
+Current phase 3. Next action — atlas → registry → offline checks → QA → handoff. Open issues include legacy media coverage, external links and missing original E identifiers. Latest SHA is the branch tip.
 
 ### 0 · docs(audit): reconcile experiment inventory and offline baseline
 
@@ -25,3 +25,11 @@ Files plus this checkpoint — assets/branding/hero-banner.svg, assets/animation
 Compared headline counts with EXP029. Linked pages and chart pending subsequent phases.
 
 Files plus this checkpoint — README.md
+
+e43dc1f098121f189f732db0c6aeace8f3fb513e
+
+### 3 · feat(figures): add reproducible plotting script and CSV-backed figures
+
+28 SVG comparisons regenerated twice. Secondary sweeps and voltage traces outside this chart set.
+
+Files plus this checkpoint — tools/generate_figures.py, docs/architecture.md, assets/figures/028-gated_inputs.svg, assets/figures/023-lost_fixed.svg, assets/figures/029-timeout.svg, assets/figures/manifest.json, assets/figures/016-detected.svg, assets/figures/019-false_frames.svg, assets/figures/017-false_frames.svg, assets/figures/022-lost.svg, assets/figures/005-contacts.svg, assets/figures/029-inputs.svg, assets/figures/021-false.svg, assets/figures/017-detected.svg, assets/figures/011-finished.svg, assets/figures/018-detected.svg, assets/figures/001-interval_rate_Hz.svg, assets/figures/029-finish.svg, assets/figures/029-motor.svg, assets/figures/020-hits.svg, assets/figures/007-inputs.svg, assets/figures/016-false_frames.svg, assets/figures/020-false.svg, assets/figures/024-hits.svg, assets/figures/018-false_frames.svg, assets/figures/003-mae_cm.svg, assets/figures/019-detected.svg, assets/figures/021-hits.svg, assets/figures/024-false.svg, assets/figures/001-theory_Hz.svg, assets/figures/027-identical.svg
