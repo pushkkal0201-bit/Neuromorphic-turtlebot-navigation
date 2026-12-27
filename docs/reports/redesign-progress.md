@@ -2,7 +2,7 @@
 
 Base 21fee112d4f858f1cd9aae4c25dff69f3c5f8e15 · review branch only. Merge and deployment unapproved.
 
-Current phase 6. Next action — QA → handoff. Open issues include legacy media coverage, external links and missing original E identifiers. Latest SHA is the branch tip.
+Current phase 7. Next action — handoff. Open issues include legacy media coverage, external links and missing original E identifiers. Latest SHA is the branch tip.
 
 ### 0 · docs(audit): reconcile experiment inventory and offline baseline
 
@@ -57,3 +57,11 @@ c436a76aa5a8611c393be461a6e64dfef629caf8
 343/343 offline tests passed again. EXP028 and EXP029 matched reference summaries. Remote workflow not executed. QA report link pending.
 
 Files plus this checkpoint — requirements.txt, CONTRIBUTING.md, CHANGELOG.md, tools/verify_documentation.py, tools/offline.py, docs/reproducibility.md, .github/workflows/research-offline.yml
+
+7ac20d704d428e186bdab1f7fb89638a2aa29f12
+
+### 7 · chore(qa): add QA verification report and change summary
+
+Review candidate only. Local checks passed. Original E registry, exact schedule, remote tree coverage, hosted CI and GitHub theme checks pending. Inspect docs/reports/qa.md next.
+
+Files plus this checkpoint — assets/branding/hero-banner.svg, docs/reports/qa.md
