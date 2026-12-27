@@ -2,7 +2,7 @@
 
 Base 21fee112d4f858f1cd9aae4c25dff69f3c5f8e15 · review branch only. Merge and deployment unapproved.
 
-Current phase 1. Next action — landing page → figures → atlas → registry → offline checks → QA → handoff. Open issues include legacy media coverage, external links and missing original E identifiers. Latest SHA is the branch tip.
+Current phase 2. Next action — figures → atlas → registry → offline checks → QA → handoff. Open issues include legacy media coverage, external links and missing original E identifiers. Latest SHA is the branch tip.
 
 ### 0 · docs(audit): reconcile experiment inventory and offline baseline
 
@@ -17,3 +17,11 @@ Files plus this checkpoint — docs/reports/audit-inventory.md
 SVG XML checked. Static pipeline included.
 
 Files plus this checkpoint — assets/branding/hero-banner.svg, assets/animations/pipeline-flow.svg, assets/diagrams/pipeline.svg
+
+2878f5b088d54f75f960c768767d42d8d8a2e5e6
+
+### 2 · docs(readme): redesign root README with 29-section hierarchy
+
+Compared headline counts with EXP029. Linked pages and chart pending subsequent phases.
+
+Files plus this checkpoint — README.md
