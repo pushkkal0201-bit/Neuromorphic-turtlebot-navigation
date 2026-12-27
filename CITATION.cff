@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "Please cite the software and specify the commit and experiment used."
+title: Neuromorphic TurtleBot Navigation
+type: software
+authors:
+  - family-names: Gupta
+    given-names: Pushkkal
+repository-code: https://github.com/pushkkal0201-bit/Neuromorphic-turtlebot-navigation
