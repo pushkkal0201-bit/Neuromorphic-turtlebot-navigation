@@ -24,6 +24,15 @@ class ContinuousTests(unittest.TestCase):
             with self.assertRaises(c.Abort):
                 c.ranges(s)
 
+    def test_mirrored_preview(self):
+        from preview030 import preview
+        for sign in (1,-1):
+            status,t,(x,y,_),d=preview(sign)
+            self.assertEqual(status,"Travel bound")
+            self.assertLess(sign*y,-1.5)
+            self.assertLess(x,1.25)
+            self.assertGreater(d,.25)
+
     def test_geometry(self):
         s=scan()
         s.ranges.pop()

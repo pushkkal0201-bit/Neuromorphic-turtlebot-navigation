@@ -39,3 +39,14 @@ Ctrl+C requests a stop. Five zero commands are attempted on exit. Pause Gazebo i
 ## Audit each attempt
 
 Local results contain summary.json and, when frames exist, trajectory.csv. Within EXP030 run `python3 verify030.py results/RUN_ID` using the printed directory. Recompute spikes, wheel requests and scaled commands from the recorded three inputs. This verifies controller consistency only. Publishing does not establish receipt. Record scene, outcome, elapsed time, minimum sampled range, command count and motor spikes. Keep failed attempts. For mirrored comparison repeat from a fresh world with near-right. Screen-record the Gazebo window separately.
+
+## Mirrored offline check
+
+Run `python3 preview030.py` in EXP030. This uses EXP006D noiseless ray intersections every 200 ms and EXP002 ideal motion at 20 ms with no transport or acceleration delay. Only the two boxes are sensed. One deterministic start per side, no Gazebo physics.
+
+| Flank | Outcome | Time (s) | Forward x (m) | Minimum sampled range (m) |
+|---|---|---:|---:|---:|
+| Near left | Travel bound | 23.68 | 0.980 | 0.296 |
+| Near right | Travel bound | 23.80 | 0.998 | 0.292 |
+
+Both paths turn away and exceed the lateral bound before reaching the finish line. The reactive controller has no goal-heading correction. Treat the directional response, stopping policy and course completion as separate observations. Do not remove the bound to manufacture a finish.
