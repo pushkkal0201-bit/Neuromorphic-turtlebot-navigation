@@ -1,4 +1,9 @@
-# Redesign checkpoint
+# Four-week research guide
+
+Prior redesign merged in ea5b9dd75a062d0e85387935baa5b002a1bf5e5c after hosted checks passed. Current update approved for merge after checks. No site deployment. README, experiment index, gallery, workplan and QA updated. Local check passed 460 relative targets and 28 chart records. Next action is to review the hosted run in the associated pull request. Missing original E identifiers and public video remain open.
+
+## Original checkpoint at review time
+
 
 Base 21fee112d4f858f1cd9aae4c25dff69f3c5f8e15 · review branch only. Merge and deployment unapproved.
 
